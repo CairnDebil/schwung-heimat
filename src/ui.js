@@ -976,7 +976,7 @@ function drawSetup() {
 const MENU = ['Load WAV...', 'New empty reel', 'Save reel', 'Save patch...', 'Load patch...', 'Init patch', 'Auto-splice',
     'Clear all markers', 'Undo', 'Clear heads', 'Trim splice...', 'About / DSP load'];
 const M_SAVE_PATCH = 3, M_LOAD_PATCH = 4, M_INIT = 5, M_ABOUT = 11;
-const VERSION = '0.15.0';
+const VERSION = '0.16.0';
 
 /* Patches: the sound (every control but the reel, recording and clock
  * settings) in sixteen slots. Slot 0 is what played before the last Init. */

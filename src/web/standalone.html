@@ -1,0 +1,33 @@
+<!-- Heimat in the browser: the start gate, the pads and the file sheet.
+     Inserted by scripts/gen_standalone.py; see src/web/standalone.js. -->
+<div class="sgate" role="dialog" aria-modal="true" aria-labelledby="sGateT">
+  <div class="sgate-in">
+    <p class="sgate-k">Heimat</p>
+    <h1 id="sGateT">A tape and microsound instrument, in this browser</h1>
+    <p>The same engine as on the Move. Load a sound or record one, play the pads at the bottom, shape it with the knobs.</p>
+    <button class="sgo" id="sStart" type="button">Start</button>
+    <p class="sgate-s" id="sGateMsg">On an iPhone: if you hear nothing, turn the volume up and check the silent switch.</p>
+  </div>
+</div>
+<div class="soffer" id="sOffer" hidden role="status">
+  <span>Ready: <b id="sOfferName"></b></span>
+  <button class="abtn" id="sOfferGo" type="button">Save to Files</button>
+  <button class="sx" id="sOfferX" type="button" aria-label="Not now">×</button>
+</div>
+<section class="sdeck" id="sDeck" aria-label="Pads">
+  <div class="sbar">
+    <button class="sbtn" id="sOpen" type="button" aria-label="Load a sound">Load</button>
+    <button class="sbtn" id="sMic" type="button" aria-pressed="false">Input</button>
+    <span class="smode" title="Pad Mode, in the Play panel"><span id="sMode">Pitch</span><span class="swide"> pads</span></span>
+    <span class="sload" id="sLoad"></span>
+    <button class="sbtn" id="sMore" type="button" aria-expanded="false" aria-controls="sMenu">More</button>
+    <button class="sbtn" id="sFold" type="button" aria-expanded="true" aria-controls="sPads">Hide</button>
+  </div>
+  <div class="smenu" id="sMenu" hidden>
+    <button class="sbtn" id="sPatOut" type="button">Export patches</button>
+    <button class="sbtn" id="sPatIn" type="button">Import patches</button>
+  </div>
+  <div class="spads" id="sPads"></div>
+  <input type="file" id="sFile" accept="audio/*,.wav,.wave,.aif,.aiff,.mp3,.m4a,.caf,.flac" hidden>
+  <input type="file" id="sPatFile" accept=".json,application/json" hidden>
+</section>

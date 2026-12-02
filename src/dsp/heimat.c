@@ -1044,6 +1044,75 @@ static reel_t *build_trimmed(hm_t *h)
     return r;
 }
 
+/* One pass of the worker: at most one job (load, save, trim, transients),
+ * then the small chores. Returns 1 when it did a job, 0 when it was idle.
+ * On the Move it runs on its own thread (worker_main); in the browser build
+ * the audio worklet calls it between blocks (heimat_wasm_poll). */
+typedef struct { unsigned last_req, last_save, last_gen; int idle_ticks; } worker_ctx_t;
+
+static int worker_step(hm_t *h, worker_ctx_t *w)
+{
+    unsigned s = atomic_load_explicit(&h->req_seq, memory_order_acquire);
+    if (s != w->last_req) {
+        char path[HM_PATH_MAX];
+        memcpy(path, h->req_path[s & 1], HM_PATH_MAX);
+        path[HM_PATH_MAX - 1] = 0;
+        if (atomic_load_explicit(&h->req_seq, memory_order_acquire) == s) {
+            w->last_req = s;
+            char err[160]; err[0] = 0;
+            atomic_store(&h->load_state, 1);
+            reel_t *r = path[0] ? load_wav(path, (uint32_t)h->sr, err, sizeof err)
+                                : alloc_reel((uint32_t)(HM_MAX_REEL_SEC * (double)h->sr));
+            if (r) {
+                reel_t *old = atomic_exchange_explicit(&h->incoming, r, memory_order_acq_rel);
+                if (old) free_reel(old);
+                h->err[0] = 0;
+                atomic_store(&h->load_state, 2);
+            } else {
+                snprintf(h->err, sizeof h->err, "%s", err[0] ? err : "out of memory");
+                atomic_store(&h->load_state, 3);
+            }
+        }
+        return 1;
+    }
+    unsigned ss = atomic_load_explicit(&h->save_seq, memory_order_acquire);
+    if (ss != w->last_save) {
+        char name[HM_PATH_MAX];
+        memcpy(name, h->save_name[ss & 1], HM_PATH_MAX);
+        name[HM_PATH_MAX - 1] = 0;
+        if (atomic_load_explicit(&h->save_seq, memory_order_acquire) == ss) {
+            w->last_save = ss;
+            atomic_store(&h->save_state, 1);
+            do_save(h, name);
+            atomic_store(&h->saving, 0);
+        }
+        return 1;
+    }
+    if (atomic_load_explicit(&h->tj_state, memory_order_acquire) == 1) {
+        atomic_store(&h->tj_state, 2);
+        reel_t *r = build_trimmed(h);
+        if (r) atomic_store_explicit(&h->trim_out, r, memory_order_release);
+        else atomic_store(&h->tj_state, 0);
+        return 1;
+    }
+    if (atomic_exchange(&h->detect_req, 0) && h->reel && !h->rec_mode) {
+        if (atomic_load(&h->mk_res_ready) == 0) {
+            detect_transients(h->reel, h->detect_sens, h->sr, &h->mk_res);
+            atomic_store(&h->mk_res_ready, 1);
+        }
+        return 1;
+    }
+    patch_job(h);
+    retire_free_all(h);
+    {                                                     /* persist the settings 2 s after the last change */
+        unsigned g = atomic_load_explicit(&h->state_gen, memory_order_relaxed);
+        if (g != w->last_gen) { w->last_gen = g; w->idle_ticks = 0; }
+        else if (w->idle_ticks >= 0 && ++w->idle_ticks == 200) { write_state_file(h); w->idle_ticks = -1; }
+    }
+    return 0;
+}
+
+#ifndef HEIMAT_WASM
 static void *worker_main(void *arg)
 {
     hm_t *h = (hm_t *)arg;
@@ -1054,73 +1123,17 @@ static void *worker_main(void *arg)
     CPU_SET(0, &set); CPU_SET(1, &set); CPU_SET(2, &set);
     sched_setaffinity(0, sizeof set, &set);
 
-    unsigned last_req = 0, last_save = 0, last_gen = 0;
-    int idle_ticks = 0;
+    worker_ctx_t w = { 0, 0, 0, 0 };
     read_state_file(h);
     patch_scan(h);
     while (atomic_load_explicit(&h->run, memory_order_acquire)) {
-        unsigned s = atomic_load_explicit(&h->req_seq, memory_order_acquire);
-        if (s != last_req) {
-            char path[HM_PATH_MAX];
-            memcpy(path, h->req_path[s & 1], HM_PATH_MAX);
-            path[HM_PATH_MAX - 1] = 0;
-            if (atomic_load_explicit(&h->req_seq, memory_order_acquire) == s) {
-                last_req = s;
-                char err[160]; err[0] = 0;
-                atomic_store(&h->load_state, 1);
-                reel_t *r = path[0] ? load_wav(path, (uint32_t)h->sr, err, sizeof err)
-                                    : alloc_reel((uint32_t)(HM_MAX_REEL_SEC * (double)h->sr));
-                if (r) {
-                    reel_t *old = atomic_exchange_explicit(&h->incoming, r, memory_order_acq_rel);
-                    if (old) free_reel(old);
-                    h->err[0] = 0;
-                    atomic_store(&h->load_state, 2);
-                } else {
-                    snprintf(h->err, sizeof h->err, "%s", err[0] ? err : "out of memory");
-                    atomic_store(&h->load_state, 3);
-                }
-            }
-            continue;
-        }
-        unsigned ss = atomic_load_explicit(&h->save_seq, memory_order_acquire);
-        if (ss != last_save) {
-            char name[HM_PATH_MAX];
-            memcpy(name, h->save_name[ss & 1], HM_PATH_MAX);
-            name[HM_PATH_MAX - 1] = 0;
-            if (atomic_load_explicit(&h->save_seq, memory_order_acquire) == ss) {
-                last_save = ss;
-                atomic_store(&h->save_state, 1);
-                do_save(h, name);
-                atomic_store(&h->saving, 0);
-            }
-            continue;
-        }
-        if (atomic_load_explicit(&h->tj_state, memory_order_acquire) == 1) {
-            atomic_store(&h->tj_state, 2);
-            reel_t *r = build_trimmed(h);
-            if (r) atomic_store_explicit(&h->trim_out, r, memory_order_release);
-            else atomic_store(&h->tj_state, 0);
-            continue;
-        }
-        if (atomic_exchange(&h->detect_req, 0) && h->reel && !h->rec_mode) {
-            if (atomic_load(&h->mk_res_ready) == 0) {
-                detect_transients(h->reel, h->detect_sens, h->sr, &h->mk_res);
-                atomic_store(&h->mk_res_ready, 1);
-            }
-            continue;
-        }
-        patch_job(h);
-        retire_free_all(h);
-        {                                                     /* persist the settings 2 s after the last change */
-            unsigned g = atomic_load_explicit(&h->state_gen, memory_order_relaxed);
-            if (g != last_gen) { last_gen = g; idle_ticks = 0; }
-            else if (idle_ticks >= 0 && ++idle_ticks == 200) { write_state_file(h); idle_ticks = -1; }
-        }
+        if (worker_step(h, &w)) continue;
         struct timespec ts = { 0, 10 * 1000 * 1000 };          /* 10 ms */
         nanosleep(&ts, NULL);
     }
     return NULL;
 }
+#endif
 
 static void request_load(hm_t *h, const char *path)
 {
@@ -2964,7 +2977,12 @@ static void *v2_create_instance(const char *module_dir, const char *json_default
     atomic_init(&h->restore_ready, 0);
     h->bounds_dirty = 1;
     h->p[P_PAD_MODE] = h->base[P_PAD_MODE] = PAD_PITCH; h->p[P_PLAY_MODE] = h->base[P_PLAY_MODE] = PLAY_MOMENTARY;
+#ifndef HEIMAT_WASM
     if (pthread_create(&h->th, NULL, worker_main, h) == 0) h->th_started = 1;
+#else
+    read_state_file(h);                                          /* the worker's first chores, done here */
+    patch_scan(h);
+#endif
     if (json_defaults) {
         char path[HM_PATH_MAX];
         if (json_str(json_defaults, "sample_path", path, sizeof path) == 0 && path[0]) request_load(h, path);
@@ -2978,7 +2996,9 @@ static void v2_destroy_instance(void *instance)
     hm_t *h = (hm_t *)instance;
     if (!h) return;
     atomic_store(&h->run, 0);
+#ifndef HEIMAT_WASM
     if (h->th_started) pthread_join(h->th, NULL);
+#endif
     reel_t *in = atomic_exchange(&h->incoming, NULL);
     free_reel(in);
     free_reel(h->reel);
@@ -3121,6 +3141,10 @@ static void v2_set_param(void *instance, const char *key, const char *val)
             for (int i = 0; i < P_COUNT; i++) if (!param_is_global(i)) set_param_value(h, i, g_params[i].def);
             mod_routes_clear(h, -1);
         }
+        return;
+    }
+    if (strcmp(key, "patch_rescan") == 0) {             /* patch files came from outside (the browser's import) */
+        if (atomic_load(&h->patch_op) == 0) atomic_store_explicit(&h->patch_op, 3, memory_order_release);
         return;
     }
     if (strcmp(key, "patch_load") == 0) {
@@ -3443,3 +3467,52 @@ plugin_api_v2_t *move_plugin_init_v2(const host_api_v1_t *host)
     g_host = host;
     return &g_api;
 }
+
+#ifdef HEIMAT_WASM
+/* ------------------------------------------------------------------------
+ * Browser build (WebAssembly, run by an AudioWorklet): the same instrument,
+ * with the worklet as host. The input arrives in g_wasm_in (interleaved
+ * 16-bit stereo, like the Move's mailbox); the worker's jobs run between
+ * blocks through heimat_wasm_poll. Strings cross through g_wasm_io.
+ * ---------------------------------------------------------------------- */
+#define HM_WASM_IO 65536
+static host_api_v1_t g_wasm_host;
+static int16_t g_wasm_in[2 * 1024];
+static int16_t g_wasm_out[2 * 1024];
+static char g_wasm_io[HM_WASM_IO];
+static worker_ctx_t g_wasm_w;
+
+#define HM_EXPORT(n) __attribute__((export_name(n)))
+HM_EXPORT("hm_create") void *hm_wasm_create(int sr)
+{
+    memset(&g_wasm_host, 0, sizeof g_wasm_host);
+    g_wasm_host.api_version = 1;
+    g_wasm_host.sample_rate = sr;
+    g_wasm_host.frames_per_block = 128;
+    g_wasm_host.mapped_memory = (uint8_t *)g_wasm_in;
+    g_wasm_host.audio_in_offset = 0;
+    g_host = &g_wasm_host;
+    memset(&g_wasm_w, 0, sizeof g_wasm_w);
+    return v2_create_instance("", g_wasm_io[0] ? g_wasm_io : NULL);
+}
+HM_EXPORT("hm_io") char *hm_wasm_io(void) { return g_wasm_io; }
+HM_EXPORT("hm_in") int16_t *hm_wasm_in(void) { return g_wasm_in; }
+HM_EXPORT("hm_out") int16_t *hm_wasm_out(void) { return g_wasm_out; }
+HM_EXPORT("hm_render") void hm_wasm_render(void *h, int frames) { v2_render_block(h, g_wasm_out, frames > 1024 ? 1024 : frames); }
+/* io holds "key\0value\0" */
+HM_EXPORT("hm_set") void hm_wasm_set(void *h) { v2_set_param(h, g_wasm_io, g_wasm_io + strlen(g_wasm_io) + 1); }
+/* io holds "key\0"; the answer replaces it, its length is returned (-1: none) */
+HM_EXPORT("hm_get") int hm_wasm_get(void *h)
+{
+    char key[96];
+    snprintf(key, sizeof key, "%s", g_wasm_io);
+    return v2_get_param(h, key, g_wasm_io, HM_WASM_IO);
+}
+HM_EXPORT("hm_midi") void hm_wasm_midi(void *h, int a, int b, int c, int len)
+{
+    uint8_t m[3] = { (uint8_t)a, (uint8_t)b, (uint8_t)c };
+    v2_on_midi(h, m, len, 0);
+}
+/* the worker: returns 1 if it did a job (a load, a save, a trim) */
+HM_EXPORT("hm_poll") int hm_wasm_poll(void *h) { return worker_step((hm_t *)h, &g_wasm_w); }
+#endif

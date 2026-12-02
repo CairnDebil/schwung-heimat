@@ -449,6 +449,7 @@ const SR0 = 44100;
 
 const qs = new URLSearchParams(location.search);
 const RT = window.schwungRemote;
+const STANDALONE = !!window.HEIMAT_STANDALONE;   /* the instrument itself runs in this page (docs/play) */
 let mode = (!RT || qs.get("demo") === "1") ? "demo"
          : "solo";                  /* Heimat on the Move, in schwung-manager's Tool tab */
 let prefix = "overtake_dsp:";
@@ -1330,11 +1331,14 @@ function setWhere() {
   const el = document.getElementById("where"), t = document.getElementById("whereTxt");
   if (mode === "demo") { el.dataset.state = "demo"; t.textContent = "Demo, not connected to a Move"; return; }
   el.dataset.state = gotData ? "live" : "wait";
+  if (STANDALONE) { t.textContent = gotData ? "Heimat, in this browser" : "Tap Start to play"; return; }
   t.textContent = gotData ? "Heimat, live" : "Waiting for Heimat";
 }
 function setMode() {
   document.getElementById("hintL").textContent = "Click a splice to select it. Drag a marker to move it, double-click to add or remove one. Drag the two handles under the selected splice, or the sliders, to trim it.";
-  document.getElementById("foot").textContent = mode === "solo"
+  document.getElementById("foot").textContent = STANDALONE
+    ? "Heimat runs here, in the browser: the same engine as on the Move. Settings and patches stay in this browser; saved reels come to you as WAV files."
+    : mode === "solo"
     ? "Changes go straight to the Move and the Move's own screen follows them. Schwung's Master FX processes Heimat with the rest of the Move."
     : "This is a demo with a made-up reel. On the Move, open schwung-manager at move.local:7700, then Remote UI: Heimat is under the Tool tab.";
   setWhere();

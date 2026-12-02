@@ -1,4 +1,4 @@
-# Heimat 0.15.0 — scheda di collaudo della beta
+# Heimat 0.16.0 — scheda di collaudo della beta
 
 Grazie per il collaudo. Heimat ha superato tutti i test offline, ma non ha
 ancora passato ore su una Move vera: questa scheda serve a questo. Ogni sezione
@@ -15,7 +15,7 @@ gli altoparlanti interni il microfono sente gli altoparlanti.
 - [ ] Installa `heimat-solo-module.tar.gz` (Schwung Manager → *Modules* →
       modulo personalizzato, oppure `scripts/install.sh`) e riavvia la Move.
 - [ ] Apri Heimat → **Menu** → **About / DSP load**: deve dire
-      `HEIMAT 0.15.0 BETA`. Tieni a mente questa schermata: serve per le misure
+      `HEIMAT 0.16.0 BETA`. Tieni a mente questa schermata: serve per le misure
       di carico.
 
 **Come leggere About / DSP load.** `DSP` è la parte media di ogni blocco audio
@@ -213,7 +213,7 @@ minuto di ogni passo. Annota `DSP`, `PEAK` e `OVER`.
 
 ## 6. Aggiornare da Heimat Solo
 
-- [ ] Installa la 0.15.0 sopra Heimat Solo: nel menu dei moduli di Schwung ora
+- [ ] Installa la 0.16.0 sopra Heimat Solo: nel menu dei moduli di Schwung ora
       c'è **Heimat**, una volta sola, e Heimat Solo non c'è più.
 - [ ] Aprilo: ritrovi le impostazioni e l'ultima bobina di prima
       dell'aggiornamento; le bobine salvate sono ancora in `Samples/Heimat`.
@@ -245,3 +245,23 @@ minuto di ogni passo. Annota `DSP`, `PEAK` e `OVER`.
 - Se riguarda le impostazioni: il file `/data/UserData/schwung/heimat/state.json`
   (l'ultima sessione di Heimat). Se riguarda un campione: il WAV, se puoi
   condividerlo.
+
+## 9. Heimat nel browser (nuovo, 0.16)
+
+Su iPhone con Safari: apri `https://cairndebil.github.io/schwung-heimat/play/`
+(o il link che ti ho dato).
+
+- [ ] Start: parte senza errori; se non senti niente, prova volume e
+      interruttore silenzioso, e annota la versione di iOS.
+- [ ] Load: un WAV con marker (diventano splice), poi un MP3 o M4A dall'app
+      File. Il suono è giusto di altezza e velocità.
+- [ ] Pad: più dita insieme; Pitch, Splice e Drone (Pad Mode nel pannello
+      Play) colorano i pad come sulla Move.
+- [ ] Gira i knob dell'editor mentre suoni: niente scatti o buchi. Annota il
+      DSP in basso a destra su un computer (sul telefono è nascosto).
+- [ ] Input con le cuffie: registra in una splice nuova; Sound on Sound.
+- [ ] Save reel → Save to Files: il WAV si apre in un'altra app.
+- [ ] Salva una patch, chiudi Safari, riapri: tornano bobina, suono e patch.
+- [ ] More → Export patches, poi Import in un altro browser.
+- [ ] Blocca e sblocca il telefono, passa a un'altra app e torna: il suono
+      riprende (al massimo con un tocco).

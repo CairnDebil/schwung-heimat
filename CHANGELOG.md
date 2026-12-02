@@ -5,6 +5,36 @@ version (1.1, 1.2) adds features without breaking saved sessions or patches,
 and a patch version (1.0.1) only fixes things. Before 1.0 every version is a
 development or beta release.
 
+## [0.16.0] — Heimat in the browser
+
+Heimat plays without a Move: `docs/play/index.html`, on GitHub Pages at
+`/play/`. The Scenes planned for 0.16 move to 0.17.
+
+### Added
+- **Heimat in the browser**: the engine (`src/dsp/heimat.c`, unchanged in what
+  it does) built as WebAssembly with clang alone (`scripts/build_wasm.sh`, a
+  small C library with a file system in memory in `src/wasm/libc.c`), run by
+  an audio worklet (`src/wasm/engine.js`, `processor.js`) in blocks of 128
+  frames at the browser's rate. The browser editor is its face, unchanged:
+  `src/web/standalone.js` stands in for schwung-manager's connection.
+- For the phone: a Start gate (browsers sound only after a tap; on recent
+  iOS the silent switch is ignored), 32 pads in the Move's layout and
+  colours with multi-touch, *Load* (WAV with cues, or anything the browser
+  decodes), *Input* (microphone or interface), *Save reel* as a WAV (Save to
+  Files on iPhone), settings, patches and the last two reels kept in the
+  browser (IndexedDB), patches exported and imported as one JSON file, Web
+  MIDI where the browser has it.
+- Engine: `patch_rescan` reads the patch slots again (after an import).
+- Tests: `tests/wasm_test.mjs` (the engine in Node), `tests/play_test.mjs`
+  (the page in Chromium with a fake microphone, at iPhone size); CI installs
+  clang and lld and checks that `docs/play` is up to date.
+- Manual: *In the browser, without a Move*; the home page links to it.
+
+### Changed
+- The worker loop is now `worker_step`, one job per call: the Move's thread
+  calls it in a loop, the browser between audio blocks. Same behaviour on the
+  Move.
+
 ## [0.15.0] — after the first beta of 0.14
 
 Everything here comes from the beta test of 0.14.0 on Schwung 1.9.4. The

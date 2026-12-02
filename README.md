@@ -10,7 +10,8 @@ seconds), the sound object, and the micro scale of grains a few milliseconds lon
 
 **Manual:** `docs/index.html`, published with GitHub Pages (see *Manual and
 editor demo online* below). **Browser editor:** every parameter, the reel and
-the genes live in schwung-manager's Remote UI.
+the genes live in schwung-manager's Remote UI. **Without a Move** (new in
+0.16): `docs/play/` is Heimat itself, playing in a browser — on a phone too.
 
 Heimat is an overtake module: a standalone instrument with its own screen and
 pages that takes over the whole Move surface. It records from the Move input,
@@ -347,9 +348,58 @@ the Tool tab; it was built against Schwung 1.9.
 Opened outside Schwung (for example from the manual's site) the editor runs
 as a demo on a made-up reel.
 
+## Heimat in the browser, without a Move
+
+New in 0.16. `docs/play/index.html` is one self-contained page that plays
+Heimat: the same engine (`src/dsp/heimat.c`) built as WebAssembly, run by an
+audio worklet, with the browser editor as its face. Published with GitHub
+Pages it lives at <https://cairndebil.github.io/schwung-heimat/play/>; it
+works in Safari on iPhone and iPad (iOS 15 or later), and in Chrome, Edge and
+Firefox on a computer.
+
+* **Start**: browsers only make sound after a tap. On an iPhone Heimat plays
+  with the silent switch on too, on recent versions of iOS; if you hear
+  nothing, check the volume and the switch.
+* **Load**: a WAV keeps its cue markers as splices; anything else the browser
+  can open (AIFF, MP3, M4A, CAF, FLAC) is decoded and used as a WAV. Up to 2.9
+  minutes, as on the Move.
+* **Pads**: thirty-two, in four rows of eight, with the Move's layout and
+  colours: Pitch (fourths between rows, the root lit), Splice and Drone
+  follow Pad Mode in the Play panel. Several fingers at once. *Hide* folds them
+  away.
+* **Input**: the microphone (or the input of an audio interface) for
+  recording and Sound on Sound. Use headphones: the speaker feeds the
+  microphone. On an iPhone the input switches the phone's audio to recording
+  mode while it is on.
+* **Save reel** gives you the WAV: *Save to Files* on an iPhone, a download on
+  a computer.
+* **Settings, patches and reels** stay in this browser (IndexedDB): reopen the
+  page and the last reel and sound come back. *More* exports all patches as one
+  JSON file and imports them, also into another browser. Patch files use the
+  same format as on the Move.
+* A MIDI controller plays it where the browser has Web MIDI (Chrome, Edge;
+  not Safari).
+
+What the Move's hardware did is missing: there is no clock from the Move
+(Clock Source *Internal* or *Off*), and no 128×64 screen (the editor shows
+everything). The audio is processed in blocks of 128 frames at the
+browser's rate (48 kHz on an iPhone; loaded files are resampled).
+
+How it is built: `scripts/build_wasm.sh` compiles the engine with clang for
+`wasm32` (no Emscripten): `src/wasm/libc.c` is the small C library it needs,
+with a file system in memory that the page fills and reads. On the Move the
+worker jobs (loading, saving, trimming) run on a thread; here the worklet
+runs them between blocks (`heimat_wasm_poll`), so loading a long file can
+leave a short gap in the sound. `src/wasm/engine.js` and `processor.js` are
+the worklet; `src/web/standalone.{js,css,html}` stand in for the Move's
+remote connection and add the start, the pads, the files and the
+microphone. `scripts/gen_standalone.py` puts it all into `docs/play/index.html`.
+
 ## Beta
 
-Version 0.15.0 follows the first beta of 0.14: the pages grouped by Track
+Version 0.16.0 adds Heimat in the browser (`docs/play`), without a Move; on
+the Move nothing changes but a new `patch_rescan` command. Version 0.15.0
+followed the first beta of 0.14: the pages grouped by Track
 (Track 1 the genes, Track 2 the reel and setup, Track 3 recording, Track 4
 the effects), two LFOs and the Envelope in place of Wave, Random and Follow,
 patches with Init, Trim Key Noise counted from the release of the key, Delete
@@ -426,10 +476,11 @@ Not included: control-voltage style outputs and audio-rate phase modulation.
 ## Manual and editor demo online
 
 `docs/` is a static site: `index.html` is the manual, `editor.html` a copy of
-the editor that runs as a demo. On GitHub: *Settings*, *Pages*, *Deploy from a
+the editor that runs as a demo, `play/` Heimat in the browser. On GitHub: *Settings*, *Pages*, *Deploy from a
 branch*, branch `main`, folder `/docs`. The manual is then online at
 <https://cairndebil.github.io/schwung-heimat/> and the editor demo at
-<https://cairndebil.github.io/schwung-heimat/editor.html>.
+<https://cairndebil.github.io/schwung-heimat/editor.html>, Heimat to play at
+<https://cairndebil.github.io/schwung-heimat/play/>.
 
 `scripts/gen_web.py` keeps both in step with the engine: it reads the parameter
 table from `src/dsp/heimat.c`, writes it into the editor and into the manual's
@@ -477,6 +528,17 @@ CHANGELOG.md, as a pre-release while the version starts with 0.
   later version with unknown keys. The load meter.
   Checks on wall-clock time only report, without failing, on CI machines (`CI`
   set), with sanitizers, or with `HEIMAT_LAX_TIMING=1`.
+* **Heimat in the browser**: the WebAssembly engine in Node
+  (`tests/wasm_test.mjs`: starting, loading a WAV with its cues from the file
+  system in memory, playing, effects and routes, recording from the input,
+  saving a reel and numbering the next, patches and settings written and read
+  back by a new engine, 48 kHz, time per block), and `docs/play` in Chromium
+  with a fake microphone (`tests/play_test.mjs`: Start, loading, a held pad
+  sounding and its note, the editor driving the engine, saving and
+  downloading the reel, the input, patches out and in, everything back after
+  a reload, and an iPhone-sized screen). Needs clang with the `wasm32` target
+  and `wasm-ld` (packages `clang` and `lld`); without them the engine is not
+  rebuilt.
 * **Browser editor and manual** (Playwright with Chromium; skipped without
   it): the editor as a demo and as Heimat in the Tool tab fed with the `state`
   that the real DSP produced; knobs by mouse and

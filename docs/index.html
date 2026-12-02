@@ -243,7 +243,7 @@ footer .word { font: 400 30px/1 var(--mark); color: var(--silk); margin-bottom: 
 <div class="wrap">
   <header>
     <div class="mast">
-      <span class="silk">Operation manual for version 0.15.0</span>
+      <span class="silk">Operation manual for version 0.16.0</span>
       <a href="https://github.com/CairnDebil/schwung-heimat">Source on GitHub</a>
     </div>
     <div class="hero">
@@ -254,6 +254,7 @@ footer .word { font: 400 30px/1 var(--mark); color: var(--silk); margin-bottom: 
           <p>Record or load a sound, cut it into splices, and play each splice as a cloud of genes, from whole phrases down to grains of half a millisecond.</p>
           <div class="btns">
             <a class="btn solid" href="#install">Install</a>
+            <a class="btn line" href="play/">Play it in the browser</a>
             <a class="btn line" href="editor.html">Open the editor demo</a>
           </div>
         </div>
@@ -288,6 +289,7 @@ footer .word { font: 400 30px/1 var(--mark); color: var(--silk); margin-bottom: 
         <li><a href="#micro">Micro</a></li>
         <li><a href="#mods">Modulators</a></li>
         <li><a href="#patches">Patches and Init</a></li>
+        <li><a href="#browser">In the browser</a></li>
         <li><a href="#record">Recording and clock</a></li>
         <li><a href="#effects">EQ and effects</a></li>
         <li><a href="#heads">Heads</a></li>
@@ -499,6 +501,23 @@ footer .word { font: 400 30px/1 var(--mark); color: var(--silk); margin-bottom: 
           <h3>Init</h3>
           <p><b>Init patch</b> (click twice) puts every control of the sound back where it starts and removes the routes. Nothing is lost by it: the sound that was playing goes to slot 0, <i>Before Init</i>, at the top of Load patch.</p>
           <p class="muted">Patches are small JSON files in Heimat's data folder (<code>patches/01.json</code> to <code>16.json</code>, <code>00.json</code> for Before Init), so they survive an update of Heimat.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="s" id="browser">
+      <h2 class="h">In the browser, without a Move</h2>
+      <p class="lead">Heimat also plays in a web page, on a computer or a phone: the same engine, the editor as its face, thirty-two pads at the bottom. <a href="play/">Open Heimat in the browser</a>.</p>
+      <div class="twocol">
+        <div>
+          <h3>Playing</h3>
+          <p>Tap <b>Start</b>: browsers make sound only after a tap. <b>Load</b> takes a WAV (its cue markers become splices) or any sound the browser can open, up to 2.9 minutes. The pads follow Pad Mode as on the Move: in Pitch the rows are a fourth apart and the root is lit; in Splice each pad is a splice. Several fingers at once. <b>Hide</b> folds the pads away.</p>
+          <p><b>Input</b> turns on the microphone, or the input of an audio interface, for recording and Sound on Sound. Use headphones: the speaker feeds the microphone.</p>
+        </div>
+        <div>
+          <h3>Keeping things</h3>
+          <p><b>Save reel</b> hands you the WAV: on an iPhone <i>Save to Files</i>, on a computer a download. Settings, patches and the last reel stay in this browser and come back when you reopen the page. <b>More</b> exports all patches as one file and imports them, into another browser too.</p>
+          <p class="muted">What the Move's hardware did is missing: no clock from the Move (use Internal), no small screen. Loading a long file can leave a short gap in the sound, because here the loading runs between audio blocks.</p>
         </div>
       </div>
     </section>
@@ -724,7 +743,7 @@ footer .word { font: 400 30px/1 var(--mark); color: var(--silk); margin-bottom: 
     <div class="sign" aria-hidden="true"><svg class="reel-sign" viewBox="-108 -108 216 216"></svg></div>
     <div>
       <div class="word">HEIMAT</div>
-      <p>Version 0.15.0. Open source under the MIT licence, and it will stay that way: copy it, change it, pass it on. Built on <a href="https://github.com/charlesvestal/schwung">Schwung</a> by Charles Vestal.</p>
+      <p>Version 0.16.0. Open source under the MIT licence, and it will stay that way: copy it, change it, pass it on. Built on <a href="https://github.com/charlesvestal/schwung">Schwung</a> by Charles Vestal.</p>
       <p>An independent project, not made or endorsed by Ableton.</p>
     </div>
     <div>
@@ -734,7 +753,7 @@ footer .word { font: 400 30px/1 var(--mark); color: var(--silk); margin-bottom: 
     <div>
       <b>Source</b>
       <p><a href="https://github.com/CairnDebil/schwung-heimat">github.com/CairnDebil/schwung-heimat</a></p>
-      <p><a href="editor.html">Editor demo</a></p>
+      <p><a href="play/">Play in the browser</a> · <a href="editor.html">Editor demo</a></p>
     </div>
   </div>
 </footer>
