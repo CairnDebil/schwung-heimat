@@ -1,0 +1,92 @@
+<!-- Heimat in the browser: the player, the instrument's face on a phone.
+     The Move's surface in a hand: the reel always in view, five tabs for the
+     Track buttons, eight knobs for the encoders, the modifiers and transport,
+     thirty-two pads. Inserted by scripts/gen_standalone.py; see player.js. -->
+<div class="pl" id="pl" aria-label="Heimat">
+  <div class="pl-top">
+    <span class="pl-mark">HEIMAT</span>
+    <span class="pl-spl" id="plSpl">S--/--</span>
+    <span class="pl-fill"></span>
+    <span class="pl-bpm" id="plBpm"></span>
+    <span class="pl-rec" id="plRec" hidden>REC</span>
+    <button type="button" class="pl-menu" id="plMenuBtn" aria-label="Menu: sound, patches, editor" aria-expanded="false" aria-controls="plMenu">
+      <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 1h14M1 6h14M1 11h14" stroke="currentColor" stroke-width="1.6" fill="none"></path></svg>
+    </button>
+  </div>
+
+  <div class="pl-reel" id="plReel">
+    <canvas id="plWave" aria-label="The reel: tap a splice to select it"></canvas>
+    <div class="pl-read" id="plRead" hidden>
+      <div class="pl-read-l"><span id="plReadT"></span><span id="plReadH"></span></div>
+      <span class="pl-read-v" id="plReadV"></span>
+    </div>
+  </div>
+
+  <div class="pl-tabs" id="plTabs" role="tablist" aria-label="Pages"></div>
+  <div class="pl-subs" id="plSubs"></div>
+
+  <div class="pl-knobs" id="plKnobs"></div>
+
+  <div class="pl-bar" id="plBar">
+    <button type="button" class="pl-b" id="plShift" aria-pressed="false">SHIFT</button>
+    <button type="button" class="pl-b pl-mod" data-src="0" aria-label="Hold LFO 1 and turn a knob">LFO1</button>
+    <button type="button" class="pl-b pl-mod" data-src="1" aria-label="Hold LFO 2 and turn a knob">LFO2</button>
+    <button type="button" class="pl-b pl-mod" data-src="2" aria-label="Hold the Envelope and turn a knob">ENV</button>
+    <button type="button" class="pl-b pl-play" id="plPlay" aria-label="Play" aria-pressed="false">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5l9 5.5-9 5.5z" fill="currentColor"></path></svg>
+    </button>
+    <button type="button" class="pl-b pl-recb" id="plRecB" aria-label="Record (Shift: into a new splice)" aria-pressed="false">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="currentColor"></circle></svg>
+    </button>
+    <button type="button" class="pl-b" id="plMark" aria-label="Marker at the playhead (Shift: join with the next splice)">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M3 1h8" stroke="currentColor" stroke-width="1.8" fill="none"></path></svg>
+    </button>
+    <button type="button" class="pl-b" id="plUndo" aria-label="Undo (hold: try changes, they come back on release)">
+      <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M5 2L1.5 5.5 5 9M2 5.5h8a4 4 0 010 8H7" stroke="currentColor" stroke-width="1.8" fill="none"></path></svg>
+    </button>
+  </div>
+
+  <div class="pl-padbar">
+    <button type="button" class="pl-pill" id="plPadMode">PADS PITCH</button>
+    <span class="pl-fill"></span>
+    <button type="button" class="pl-oct pl-oct-l" id="plOctDown" aria-label="Octave down">−</button>
+    <span class="pl-oct-v" id="plOct">C4</span>
+    <button type="button" class="pl-oct pl-oct-r" id="plOctUp" aria-label="Octave up">+</button>
+  </div>
+  <div class="pl-pads" id="plPads" aria-label="Pads"></div>
+
+  <div class="pl-sheet" id="plMenu" hidden role="dialog" aria-modal="true" aria-labelledby="plMenuT">
+    <div class="pl-sheet-in">
+      <div class="pl-sheet-h"><span id="plMenuT">Heimat</span><span class="pl-load" id="plLoad"></span><button type="button" class="pl-x" id="plMenuX" aria-label="Close">×</button></div>
+      <div class="pl-sec">
+        <h3>Sound</h3>
+        <div class="pl-grid">
+          <button type="button" class="pl-mi" id="plOpen">Load a sound</button>
+          <button type="button" class="pl-mi" id="plMic" aria-pressed="false">Input: off</button>
+          <button type="button" class="pl-mi" id="plSave">Save the reel</button>
+          <button type="button" class="pl-mi" id="plAuto">Auto-splice</button>
+          <button type="button" class="pl-mi" id="plNew">New empty reel</button>
+          <button type="button" class="pl-mi" id="plClear">Clear markers</button>
+        </div>
+      </div>
+      <div class="pl-sec">
+        <h3>Patches <span class="pl-seg"><button type="button" id="plPSave" aria-pressed="true">Save</button><button type="button" id="plPLoad" aria-pressed="false">Load</button></span></h3>
+        <div class="pl-slots" id="plSlots"></div>
+        <div class="pl-grid">
+          <button type="button" class="pl-mi" id="plInit">Init patch</button>
+          <button type="button" class="pl-mi" id="plExport">Export patches</button>
+          <button type="button" class="pl-mi" id="plImport">Import patches</button>
+        </div>
+      </div>
+      <div class="pl-sec">
+        <div class="pl-grid">
+          <button type="button" class="pl-mi pl-strong" id="plEditor">Open the full editor</button>
+        </div>
+        <p class="pl-note">The editor shows every control at once, the reel to edit by hand, the modulators and the routes. Settings and patches stay in this browser.</p>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="plFile" accept="audio/*,.wav,.wave,.aif,.aiff,.mp3,.m4a,.caf,.flac" hidden>
+  <input type="file" id="plPatFile" accept=".json,application/json" hidden>
+</div>
+<button type="button" class="pl-back" id="plBack" hidden>Back to the player</button>

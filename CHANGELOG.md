@@ -5,6 +5,32 @@ version (1.1, 1.2) adds features without breaking saved sessions or patches,
 and a patch version (1.0.1) only fixes things. Before 1.0 every version is a
 development or beta release.
 
+## [0.16.1] — the player
+
+The first try of 0.16.0 on an iPhone: the editor with pads under it was hard
+to play. Heimat in the browser now opens on the player, the Move's surface
+for a hand; the full editor is one tap away in the menu.
+
+### Added
+- **The player** (`src/web/player.{js,css,html}`): the reel always in view
+  (tap a splice to select it; a touched knob shows its name and value
+  there), five tabs for the Track buttons (PLAY, REEL, REC, FX, MOD; the open
+  tab again: its next page), eight knobs with the Move's pages and labels
+  (drag; Shift fine; double tap: back to the start), Shift, LFO1, LFO2 and
+  ENV to hold (route, both ways or one way, clear), Play, Record (with the
+  key-noise trim from the release), Marker, Undo with TEMP, 32 pads in the
+  Move's layout and colours with Pad Mode and octave, and a menu for sound,
+  input, saving, patches (slots, Before Init, Init, export, import) and the
+  full editor. Portrait and landscape, from an iPhone SE to a computer.
+- The player shares the parameter table, pages and readings with the Move's
+  UI: `scripts/gen_standalone.py` copies the parts of `src/ui.js` marked
+  `@player-shared`.
+
+### Changed
+- The pad deck of 0.16.0 is gone; its buttons live in the player's menu.
+- `standalone.js` is now the engine's side only (storage, files, input,
+  saving), with an API for the player.
+
 ## [0.16.0] — Heimat in the browser
 
 Heimat plays without a Move: `docs/play/index.html`, on GitHub Pages at

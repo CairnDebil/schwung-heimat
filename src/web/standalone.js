@@ -1,9 +1,9 @@
 /* Heimat in the browser, without a Move: this script runs the instrument in
  * an audio worklet and stands in for the Move's remote connection, so the
- * editor below works unchanged. It adds what the Move's hardware gave: a
- * start button (browsers only make sound after a tap), thirty-two pads, a
- * way to load a sound, the microphone, and a place for settings, patches and
- * reels (this browser's storage). Saved reels come to the person as WAV files.
+ * editor works unchanged. It also keeps the settings, patches and reels in
+ * this browser's storage, loads sounds, opens the microphone and hands saved
+ * reels to the person as WAV files. The player (src/web/player.js), the face
+ * on the phone, talks to it through window.heimatStandalone.
  *
  * Built into docs/play/index.html by scripts/gen_standalone.py, with the
  * engine (build/wasm/heimat.wasm, from src/dsp/heimat.c) and the worklet
@@ -15,6 +15,7 @@
   const listeners = [];
   let node = null, ctx = null, started = false, micStream = null, micSrc = null;
   let lastState = null;
+  const stateSubs = [], loadSubs = [];
 
   /* ---------------------------------------------------- the remote, here */
   window.schwungRemote = {
@@ -43,7 +44,7 @@
     }
     if (routes !== null && routes !== undefined) out[PREFIX + "mod_routes"] = routes;
     for (const cb of listeners) { try { cb(out); } catch (e) { console.error(e); } }
-    padsFollow(s);
+    for (const f of stateSubs) { try { f(s, routes); } catch (e) { console.error(e); } }
   }
 
   /* ---------------------------------------------------- storage */
@@ -143,7 +144,14 @@
       while (queue.length) node.port.postMessage(queue.shift());
       document.getElementById("sStart").closest(".sgate").hidden = true;
       document.body.classList.add("splaying");
-      if (!reel && !statePath) say("Load a sound, or record one with the microphone");
+      if (!reel && !statePath) say("Load a sound from the menu, or record one");
+      if (navigator.requestMIDIAccess) {                  /* computers with MIDI (not Safari): a controller plays Heimat */
+        navigator.requestMIDIAccess().then((acc) => {
+          const hook = (inp) => { inp.onmidimessage = (e) => { const d = e.data; if (d && d.length) midi(d[0], d[1] || 0, d[2] || 0); }; };
+          acc.inputs.forEach(hook);
+          acc.onstatechange = (e) => { if (e.port.type === "input" && e.port.state === "connected") hook(e.port); };
+        }).catch(() => { /* no MIDI: the pads */ });
+      }
       document.addEventListener("visibilitychange", () => { if (!document.hidden && ctx.state !== "running") ctx.resume(); });
     } catch (e) {
       console.error(e);
@@ -158,12 +166,8 @@
   function setSession(type) {
     try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* older Safari */ }
   }
-  function loadNow(l) {
-    const el = document.getElementById("sLoad");
-    if (!el || !l) return;
-    const v = String(l).split(" ");
-    el.textContent = "DSP " + Math.round(+v[0] * 100) + "%";
-  }
+  let dspLoad = "";
+  function loadNow(l) { if (l) { dspLoad = String(l); for (const f of loadSubs) f(dspLoad); } }
 
   /* ---------------------------------------------------- loading a sound */
   async function loadFile(file) {
@@ -201,29 +205,29 @@
 
   /* ---------------------------------------------------- the microphone */
   const IN_CLAUDE = !!(window.claude && window.claude.use);   /* published inside claude.ai: no microphone there */
+  /* returns whether the input is on afterwards */
   async function toggleMic() {
-    const b = document.getElementById("sMic");
-    if (IN_CLAUDE && !micStream) { say("No microphone inside claude.ai: open Heimat from its own site to record"); return; }
+    if (IN_CLAUDE && !micStream) { say("No microphone inside claude.ai: open Heimat from its own site to record"); return false; }
     if (micStream) {
       micStream.getTracks().forEach((t) => t.stop());
       if (micSrc) micSrc.disconnect();
       micStream = null; micSrc = null;
       setSession("playback");
-      b.setAttribute("aria-pressed", "false");
       say("Input off");
-      return;
+      return false;
     }
     try {
       setSession("play-and-record");
       micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       micSrc = ctx.createMediaStreamSource(micStream);
       micSrc.connect(node);
-      b.setAttribute("aria-pressed", "true");
       say("Input on: use headphones, or the speaker feeds the microphone");
+      return true;
     } catch (e) {
       setSession("playback");
       micStream = null;
       say("The microphone is not allowed here");
+      return false;
     }
   }
 
@@ -309,67 +313,7 @@
     } catch (e) { say("That file holds no Heimat patches"); }
   }
 
-  /* ---------------------------------------------------- the pads */
-  const SPLICE_COLORS = ["#ff3d9a", "#ff9a1f", "#d4ff3a", "#3affc8", "#57c7ff", "#b38cff"];
-  const held = new Map();                       /* pointerId -> {i, note} */
-  let P = null;
-  function param(k, def) { return lastState && lastState[k] !== undefined ? +lastState[k] : def; }
-  function padNote(i) {
-    const pm = param("pad_mode", 0) | 0;
-    const sel = param("v_sel", 0) | 0;
-    if (pm === 1) return param("splice_base", 36) + Math.floor(sel / 32) * 32 + i;
-    if (pm === 0) return (param("root_note", 60) | 0) + (Math.floor(i / 8) - 1) * 5 + (i % 8);
-    return 36 + i;
-  }
   function midi(a, b, c) { if (node) node.port.postMessage({ t: "midi", a, b, c }); }
-  function buildPads() {
-    const g = document.getElementById("sPads");
-    for (let row = 3; row >= 0; row--) for (let col = 0; col < 8; col++) {
-      const i = row * 8 + col, b = document.createElement("button");
-      b.type = "button"; b.className = "spad"; b.dataset.i = i;
-      b.setAttribute("aria-label", "Pad " + (i + 1));
-      g.appendChild(b);
-    }
-    P = [...g.children].sort((a, b) => a.dataset.i - b.dataset.i);
-    const down = (ev) => {
-      const b = ev.target.closest(".spad");
-      if (!b || !node) return;
-      ev.preventDefault();
-      try { b.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ }
-      const i = +b.dataset.i, note = Math.max(0, Math.min(127, padNote(i)));
-      held.set(ev.pointerId, { i, note });
-      midi(0x90, note, 100);
-      b.classList.add("on");
-    };
-    const up = (ev) => {
-      const h = held.get(ev.pointerId);
-      if (!h) return;
-      held.delete(ev.pointerId);
-      midi(0x80, h.note, 0);
-      if (![...held.values()].some((x) => x.i === h.i)) P[h.i].classList.remove("on");
-    };
-    g.addEventListener("pointerdown", down);
-    g.addEventListener("pointerup", up);
-    g.addEventListener("pointercancel", up);
-    g.addEventListener("contextmenu", (e) => e.preventDefault());
-  }
-  let padKey = "";
-  function padsFollow(s) {
-    if (!P) return;
-    const pm = s.pad_mode | 0, ns = s.v_ns | 0, sel = s.v_sel | 0, root = s.root_note | 0;
-    const key = pm + ":" + ns + ":" + sel + ":" + root + ":" + (s.splice_base | 0);
-    if (key === padKey) return;
-    padKey = key;
-    const bank = Math.floor(sel / 32);
-    for (let i = 0; i < 32; i++) {
-      let c = "";
-      if (pm === 1) { const idx = bank * 32 + i; c = idx < ns ? (idx === sel ? "#efe6d2" : SPLICE_COLORS[idx % SPLICE_COLORS.length]) : ""; }
-      else if (pm === 0) { const r = ((padNote(i) - root) % 12 + 12) % 12; c = r === 0 ? "#d4ff3a" : r === 7 ? "#57c7ff" : ""; }
-      P[i].style.setProperty("--pc", c || "transparent");
-      P[i].classList.toggle("lit", !!c);
-    }
-    document.getElementById("sMode").textContent = ["Pitch", "Splice", "Drone"][pm] || "";
-  }
 
   /* ---------------------------------------------------- messages */
   let sayT = 0;
@@ -382,41 +326,19 @@
 
   /* ---------------------------------------------------- wiring */
   function wire() {
-    buildPads();
     document.getElementById("sStart").addEventListener("click", start);
-    const fl = document.getElementById("sFile");
-    document.getElementById("sOpen").addEventListener("click", () => fl.click());
-    fl.addEventListener("change", () => { loadFile(fl.files[0]); fl.value = ""; });
-    document.getElementById("sMic").addEventListener("click", toggleMic);
     document.getElementById("sOfferGo").addEventListener("click", takeOffered);
     document.getElementById("sOfferX").addEventListener("click", closeOffer);
-    document.getElementById("sPatOut").addEventListener("click", exportPatches);
-    const pi = document.getElementById("sPatFile");
-    document.getElementById("sPatIn").addEventListener("click", () => pi.click());
-    pi.addEventListener("change", () => { importPatches(pi.files[0]); pi.value = ""; });
-    document.getElementById("sMore").addEventListener("click", () => {
-      const m = document.getElementById("sMenu"); m.hidden = !m.hidden;
-      document.getElementById("sMore").setAttribute("aria-expanded", m.hidden ? "false" : "true");
-    });
-    const fold = document.getElementById("sFold");
-    fold.addEventListener("click", () => {
-      const d = document.getElementById("sDeck"), f = d.classList.toggle("folded");
-      fold.setAttribute("aria-expanded", f ? "false" : "true");
-      fold.textContent = f ? "Pads" : "Hide";
-    });
     const save = document.getElementById("bSave");
     if (save) save.title = "Save the reel as a WAV file";
-    /* computers with MIDI (not Safari): any connected controller plays Heimat */
-    if (navigator.requestMIDIAccess) {
-      document.getElementById("sStart").addEventListener("click", () => {
-        navigator.requestMIDIAccess().then((acc) => {
-          const hook = (inp) => { inp.onmidimessage = (e) => { const d = e.data; if (d && d.length) midi(d[0], d[1] || 0, d[2] || 0); }; };
-          acc.inputs.forEach(hook);
-          acc.onstatechange = (e) => { if (e.port.type === "input" && e.port.state === "connected") hook(e.port); };
-        }).catch(() => { /* no MIDI: the pads */ });
-      }, { once: true });
-    }
-    window.heimatStandalone = { start, loadFile, get state() { return lastState; }, get running() { return !!node; }, padNote, importPatches, exportPatches };
   }
+  window.heimatStandalone = {
+    start, loadFile, toggleMic, importPatches, exportPatches, say, midi,
+    set(k, v) { send({ t: "set", k: String(k), v: String(v) }); },
+    get(k) { return ask(k); },
+    onState(f) { stateSubs.push(f); },
+    onLoad(f) { loadSubs.push(f); },
+    get state() { return lastState; }, get running() { return !!node; }, get micOn() { return !!micStream; }, get dspLoad() { return dspLoad; },
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();
 })();

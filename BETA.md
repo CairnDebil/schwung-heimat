@@ -1,4 +1,4 @@
-# Heimat 0.16.0 — beta test sheet
+# Heimat 0.16.1 — beta test sheet
 
 Thank you for testing. Heimat has passed its offline tests, but it has not
 yet spent hours on real Moves. That is what this sheet is for. Each section
@@ -15,7 +15,7 @@ speakers the microphone hears the speakers.
 - [ ] Install `heimat-solo-module.tar.gz` (Schwung Manager → *Modules* →
       custom module, or `scripts/install.sh`) and restart the Move.
 - [ ] Open Heimat → **Menu** → **About / DSP load**: it reads
-      `HEIMAT 0.16.0 BETA`. Keep this screen in mind: you will use it for the
+      `HEIMAT 0.16.1 BETA`. Keep this screen in mind: you will use it for the
       load figures.
 
 **How to read About / DSP load.** `DSP` is the average share of each audio
@@ -200,7 +200,7 @@ minute of each step. Write down `DSP`, `PEAK` and `OVER`.
 
 ## 6. Updating from Heimat Solo
 
-- [ ] Install 0.16.0 over an installed Heimat Solo: Schwung's module menu now
+- [ ] Install 0.16.1 over an installed Heimat Solo: Schwung's module menu now
       shows **Heimat**, once, and no Heimat Solo.
 - [ ] Open it: the settings and the last reel from before the update are
       there; saved reels are still in `Samples/Heimat`.
@@ -233,21 +233,35 @@ minute of each step. Write down `DSP`, `PEAK` and `OVER`.
   (Heimat's last session). If it is about a sample: the WAV, if you can
   share it.
 
-## 9. Heimat in the browser (new, 0.16)
+## 9. Heimat in the browser (0.16, player 0.16.1)
 
 On iPhone with Safari: open `https://cairndebil.github.io/schwung-heimat/play/`.
+Try portrait and landscape.
 
 - [ ] Start: it starts without errors; if you hear nothing, check the volume
       and the silent switch, and note the iOS version.
-- [ ] Load: a WAV with markers (they become splices), then an MP3 or M4A from
-      the Files app. Pitch and speed are right.
-- [ ] Pads: several fingers at once; Pitch, Splice and Drone (Pad Mode in the
-      Play panel) colour the pads as on the Move.
-- [ ] Turn the editor's knobs while playing: no clicks or gaps. On a computer,
-      note the DSP figure bottom right (hidden on the phone).
-- [ ] Input with headphones: record into a new splice; Sound on Sound.
-- [ ] Save reel → Save to Files: the WAV opens in another app.
-- [ ] Save a patch, close Safari, reopen: reel, sound and patches come back.
-- [ ] More → Export patches, then Import in another browser.
+- [ ] Menu ☰ → Load a sound: a WAV with markers (they become splices), then
+      an MP3 or M4A from the Files app. Pitch and speed are right.
+- [ ] Pads: several fingers at once; PADS cycles Pitch, Splice and Drone, −
+      and + the octave; the colours are the Move's. On REEL the pads pick
+      splices and play them while held.
+- [ ] Knobs: drag up and down; the name and value show large on the reel;
+      SHIFT for fine steps; double tap: back to the start. Note if the knobs
+      feel too slow or too fast.
+- [ ] Tabs: tapping the open tab again moves to its next page (FX: EQ, HEADS,
+      HEADS 2, REVERB, REVERB 2); the pills below open a page by name.
+- [ ] Hold LFO1 and turn a knob: the percentage on the reel, the magenta dot
+      on the knob; hold LFO1 and tap the knob: BOTH WAYS / ONE WAY; hold LFO1
+      and tap Undo: its routes are gone.
+- [ ] Play, Record (Shift + Record: new splice), Marker, Undo; hold Undo,
+      turn some knobs, let go: everything comes back.
+- [ ] Input from the menu, with headphones: record into a new splice; Sound
+      on Sound.
+- [ ] Save the reel → Save to Files: the WAV opens in another app.
+- [ ] Patches: Save into slot 1, change the sound, Load slot 1; Init with two
+      taps; Before Init brings the sound back.
+- [ ] Open the full editor and Back to the player.
+- [ ] Close Safari and reopen: reel, sound and patches come back. Export
+      patches, then Import in another browser.
 - [ ] Lock and unlock the phone, switch to another app and back: the sound
       comes back (with a tap at most).

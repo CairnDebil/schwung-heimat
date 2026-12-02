@@ -289,10 +289,8 @@ section[aria-labelledby="hRev"] { container-type: inline-size; }
   .tbtn.armed, .spiral svg { animation: none; }
   .toast { transition: none; }
 }
-/* Heimat in the browser: the start gate, the pad deck, the file sheet */
-body.standalone .wrap { padding-bottom: 270px; }
-body.standalone .sdeck.folded ~ .wrap, body.standalone.sfolded .wrap { padding-bottom: 90px; }
-.sgate { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px;
+/* Heimat in the browser: the start gate and the file sheet */
+.sgate { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px;
   background: rgba(6, 6, 6, .94) repeating-linear-gradient(0deg, rgba(255, 255, 255, .015) 0 1px, transparent 1px 3px); }
 .sgate[hidden] { display: none; }
 .sgate-in { max-width: 30em; }
@@ -303,46 +301,173 @@ body.standalone .sdeck.folded ~ .wrap, body.standalone.sfolded .wrap { padding-b
 .sgo { display: block; width: 100%; min-height: 56px; border: 0; border-radius: 4px; background: var(--acid); color: #10120a;
   font: 700 20px/1 var(--label); letter-spacing: .04em; cursor: pointer; }
 .sgo:disabled { opacity: .6; }
-.sdeck { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--window);
-  border-top: 1px solid var(--hair); padding: 8px max(10px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, .6); }
-.sbar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-.sbtn { min-height: 36px; padding: 0 12px; border: 1px solid var(--hair); border-radius: 4px; background: transparent; color: var(--silk);
-  font: 600 13px/1 var(--label); letter-spacing: .04em; cursor: pointer; touch-action: manipulation; }
-.sbtn[aria-pressed="true"] { background: var(--mag); border-color: var(--mag); color: #fff; }
-.smode { font: 400 13px/1 var(--type); color: var(--silk-2); margin-left: 4px; }
-.sload { font: 400 12px/1 var(--type); color: var(--silk-3); margin-left: auto; white-space: nowrap; }
-@media (max-width: 480px) { .sload, .swide { display: none; } .smode { margin-right: auto; } .sbtn { padding: 0 10px; } }
-.smenu { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-.smenu[hidden] { display: none; }
-.spads { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.spad { aspect-ratio: 1 / 1; max-height: 64px; min-height: 34px; border: 1px solid rgba(239, 230, 210, .18); border-radius: 5px;
-  background: #151515; padding: 0; cursor: pointer; touch-action: none; --pc: transparent;
-  box-shadow: inset 0 0 0 2px var(--pc); }
-.spad.lit { background: color-mix(in srgb, var(--pc) 16%, #151515); }
-.spad.on { background: var(--silk); box-shadow: 0 0 12px rgba(239, 230, 210, .5); }
-.sdeck.folded .spads, .sdeck.folded .smenu { display: none; }
-.sdeck.folded .sbar { margin-bottom: 0; }
-.soffer { position: fixed; left: 50%; transform: translateX(-50%) rotate(-1deg); bottom: calc(250px + env(safe-area-inset-bottom)); z-index: 45;
+.soffer { position: fixed; left: 50%; transform: translateX(-50%) rotate(-1deg); bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 60;
   display: flex; align-items: center; gap: 10px; background: var(--paper); color: var(--paper-ink); padding: 10px 12px;
   font: 400 14px/1.2 var(--type); box-shadow: 0 3px 0 rgba(0, 0, 0, .6); max-width: calc(100vw - 32px); }
 .soffer[hidden] { display: none; }
 .soffer b { word-break: break-all; }
 .soffer .abtn { color: var(--paper-ink); border-color: var(--paper-ink); white-space: nowrap; }
 .soffer .sx { border: 0; background: none; font: 700 22px/1 var(--label); color: var(--paper-ink); cursor: pointer; padding: 0 4px; }
-body.standalone .toast { bottom: calc(260px + env(safe-area-inset-bottom)); }
-@media (min-width: 900px) { .spads { max-width: 640px; } .sdeck { display: flex; flex-direction: column; align-items: center; } .sbar, .smenu { width: 100%; max-width: 640px; } }
+/* Heimat in the browser: the player. Portrait: one column, the reel on top
+ * and the pads under the thumbs. Landscape: pads and transport on the left,
+ * the reel, tabs and knobs on the right. */
+body.standalone:not(.peditor) { overflow: hidden; height: 100%; }
+body.standalone:not(.peditor) .wrap, body.standalone:not(.peditor) > header, body.standalone:not(.peditor) > footer { display: none; }
+body.peditor .pl { display: none; }
+.pl { position: fixed; inset: 0; z-index: 30; background: #060606; color: var(--silk); font-family: var(--label);
+  display: flex; flex-direction: column; gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; overflow: hidden; }
+.pl * { box-sizing: border-box; min-width: 0; }
+.pl button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+.pl-top { display: flex; align-items: center; gap: 10px; height: 36px; flex: none; }
+.pl-mark { font: 400 21px/1 var(--mark); letter-spacing: .04em; }
+.pl-spl { font: 700 13px/1 var(--type); color: var(--acid); white-space: nowrap; }
+.pl-fill { flex: 1 1 auto; }
+.pl-bpm { font: 400 12px/1 var(--type); color: var(--silk-2); white-space: nowrap; }
+.pl-rec { font: 700 11px/1 var(--label); background: var(--mag); color: #060606; padding: 5px 7px; border-radius: 4px; }
+.pl-rec[hidden] { display: none; }
+.pl-menu { width: 40px; height: 36px; border: 1px solid rgba(239, 230, 210, .22); border-radius: 8px; background: transparent; display: grid; place-items: center; cursor: pointer; }
+.pl-reel { position: relative; flex: 1 1 64px; min-height: 58px; max-height: 150px; border: 1px solid rgba(239, 230, 210, .16); border-radius: 10px; background: #0b0b0b; overflow: hidden; }
+.pl-reel canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+.pl-read { position: absolute; inset: 0; background: rgba(6, 6, 6, .93); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; pointer-events: none; }
+.pl-read[hidden] { display: none; }
+.pl-read-l { display: flex; flex-direction: column; gap: 6px; }
+.pl-read-l span:first-child { font: 700 13px/1.15 var(--label); color: var(--rc, var(--acid)); }
+.pl-read-l span:last-child { font: 400 12px/1.2 var(--type); color: var(--silk-2); }
+.pl-read-v { font: 700 clamp(24px, 8vw, 36px)/1 var(--type); color: var(--rc, var(--acid)); white-space: nowrap; }
+.pl-tabs { display: flex; flex: none; border-bottom: 1px solid rgba(239, 230, 210, .12); }
+.pl-tab { flex: 1 1 0; height: 42px; border: 0; border-top: 2px solid transparent; background: transparent; cursor: pointer;
+  font: 700 12px/1 var(--label); letter-spacing: .06em; color: rgba(239, 230, 210, .62);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+.pl-tab[aria-selected="true"] { color: var(--silk); border-top-color: var(--acid); }
+.pl-dots { display: flex; gap: 3px; }
+.pl-dots i { width: 5px; height: 5px; border-radius: 3px; background: rgba(239, 230, 210, .18); }
+.pl-dots i.on { background: rgba(239, 230, 210, .55); }
+.pl-tab[aria-selected="true"] .pl-dots i.on { background: var(--acid); }
+.pl-subs { display: flex; gap: 6px; flex: none; overflow-x: auto; scrollbar-width: none; }
+.pl-subs::-webkit-scrollbar { display: none; }
+.pl-sub { height: 30px; padding: 0 11px; border: 1px solid rgba(239, 230, 210, .22); border-radius: 15px; background: transparent; cursor: pointer;
+  font: 500 12px/1 var(--label); color: rgba(239, 230, 210, .72); white-space: nowrap; flex: none; }
+.pl-sub[aria-pressed="true"] { background: var(--silk); color: #0c0c0c; border-color: var(--silk); }
+.pl-knobs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; flex: none; }
+.pl-k { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 0 4px; border: 0; border-radius: 10px; background: transparent;
+  cursor: ns-resize; touch-action: none; }
+.pl-k.on { background: #151515; }
+.pl-k.none { visibility: hidden; }
+.pl-k-l { font: 700 11px/1 var(--label); letter-spacing: .06em; color: rgba(239, 230, 210, .75); white-space: nowrap; }
+.pl-k svg { width: 56px; height: 50px; overflow: visible; }
+.pl-k-v { font: 700 12px/1 var(--type); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: clip; }
+.pl-bar { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; flex: none; }
+.pl-b { height: 44px; border: 1px solid rgba(239, 230, 210, .2); border-radius: 8px; background: #111; cursor: pointer; padding: 0;
+  font: 700 clamp(8.5px, 2.3vw, 10.5px)/1 var(--label); letter-spacing: 0; display: grid; place-items: center; touch-action: none; overflow: hidden; }
+.pl-b[aria-pressed="true"] { background: var(--silk); color: #060606; border-color: var(--silk); }
+.pl-mod { color: var(--mag); }
+.pl-mod.on { background: var(--mag); border-color: var(--mag); color: #060606; }
+.pl-play { color: var(--acid); }
+.pl-play[aria-pressed="true"] { background: var(--acid); border-color: var(--acid); color: #060606; }
+.pl-recb { color: var(--mag); }
+.pl-recb[aria-pressed="true"] { background: var(--mag); border-color: var(--mag); color: #060606; }
+.pl-recb.armed { animation: plblink .5s steps(2) infinite; }
+@keyframes plblink { 50% { opacity: .4; } }
+.pl-b.hot { background: var(--silk); color: #060606; }
+.pl-padbar { display: flex; align-items: center; gap: 0; height: 34px; flex: none; }
+.pl-pill { height: 34px; padding: 0 13px; border: 1px solid rgba(239, 230, 210, .22); border-radius: 17px; background: transparent; font: 700 12px/1 var(--label); cursor: pointer; }
+.pl-oct { width: 42px; height: 34px; border: 1px solid rgba(239, 230, 210, .22); background: transparent; font: 700 17px/1 var(--type); cursor: pointer; }
+.pl-oct-l { border-radius: 17px 0 0 17px; }
+.pl-oct-r { border-radius: 0 17px 17px 0; }
+.pl-oct-v { min-width: 58px; text-align: center; font: 700 13px/1 var(--type); color: var(--acid); }
+.pl-pads { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 5px; flex: 3 1 150px; min-height: 138px; max-height: 290px; touch-action: none; }
+.pl-pad { height: auto; min-height: 30px; border: 0; border-radius: 6px; padding: 0; cursor: pointer; touch-action: none;
+  background: #141414; box-shadow: inset 0 0 0 2px var(--pc, rgba(239, 230, 210, .14)); }
+.pl-pad.lit { background: var(--pf, #141414); }
+.pl-pad.on { background: var(--silk); box-shadow: inset 0 0 0 2px var(--silk), 0 0 14px rgba(239, 230, 210, .45); }
+.pl-pad.play { box-shadow: inset 0 0 0 2px var(--pc, rgba(239, 230, 210, .14)), 0 0 0 1px var(--acid); }
+.pl-sheet { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .55); display: flex; align-items: flex-end; justify-content: center; }
+.pl-sheet[hidden] { display: none; }
+.pl-sheet-in { width: 100%; max-width: 560px; max-height: 88%; overflow-y: auto; background: #101010; border: 1px solid rgba(239, 230, 210, .14); border-bottom: 0;
+  border-radius: 16px 16px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); -webkit-user-select: none; }
+.pl-sheet-h { display: flex; align-items: center; gap: 10px; font: 700 16px/1 var(--label); margin-bottom: 6px; }
+.pl-load { margin-left: auto; font: 400 12px/1 var(--type); color: var(--silk-3); }
+.pl-x { width: 40px; height: 40px; border: 0; background: transparent; font: 700 26px/1 var(--label); cursor: pointer; }
+.pl-sec { padding: 10px 0; border-top: 1px solid rgba(239, 230, 210, .1); }
+.pl-sec:first-of-type { border-top: 0; }
+.pl-sec h3 { margin: 0 0 10px; font: 700 12px/1 var(--label); letter-spacing: .06em; color: var(--silk-2); display: flex; align-items: center; gap: 10px; }
+.pl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.pl-mi { min-height: 44px; padding: 0 12px; border: 1px solid rgba(239, 230, 210, .2); border-radius: 8px; background: #161616; text-align: left; font: 600 14px/1.2 var(--label); cursor: pointer; }
+.pl-mi[aria-pressed="true"] { background: var(--mag); border-color: var(--mag); color: #060606; }
+.pl-mi.confirm { background: var(--silk); color: #060606; }
+.pl-strong { border-color: var(--acid); color: var(--acid); }
+.pl-seg { display: inline-flex; margin-left: auto; }
+.pl-seg button { height: 30px; padding: 0 14px; border: 1px solid rgba(239, 230, 210, .22); background: transparent; font: 600 12px/1 var(--label); cursor: pointer; }
+.pl-seg button:first-child { border-radius: 15px 0 0 15px; }
+.pl-seg button:last-child { border-radius: 0 15px 15px 0; border-left: 0; }
+.pl-seg button[aria-pressed="true"] { background: var(--silk); color: #060606; }
+.pl-slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.pl-slot { height: 44px; border: 1px solid rgba(239, 230, 210, .18); border-radius: 8px; background: transparent; font: 700 13px/1 var(--type); color: var(--silk-3); cursor: pointer; }
+.pl-slot.full { background: #1d2410; border-color: var(--acid); color: var(--acid); }
+.pl-slot.confirm { background: var(--silk); color: #060606; }
+.pl-slot.wide { grid-column: span 2; font: 600 12px/1 var(--label); }
+.pl-slot:disabled { opacity: .3; }
+.pl-note { font: 400 13px/1.45 var(--type); color: var(--silk-2); margin: 10px 0 0; }
+.pl-back { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 35;
+  min-height: 46px; padding: 0 16px; border: 0; border-radius: 23px; background: var(--acid); color: #10120a; font: 700 14px/1 var(--label);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .5); cursor: pointer; }
+.pl-back[hidden] { display: none; }
+body.standalone .toast { z-index: 65; }
+/* short screens in portrait (Safari with its bars): smaller knobs */
+@media (orientation: portrait) and (max-height: 700px) {
+  .pl { gap: 6px; }
+  .pl-k svg { width: 48px; height: 42px; }
+  .pl-tab { height: 38px; }
+  .pl-b { height: 40px; }
+}
+@media (orientation: portrait) and (max-height: 600px) {
+  .pl { gap: 4px; padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .pl-top { height: 30px; }
+  .pl-reel { min-height: 42px; }
+  .pl-k { padding: 3px 0 2px; }
+  .pl-k svg { width: 40px; height: 34px; }
+  .pl-tab { height: 34px; gap: 4px; }
+  .pl-sub { height: 26px; }
+  .pl-b { height: 36px; }
+  .pl-padbar { height: 30px; }
+  .pl-pill, .pl-oct { height: 30px; }
+}
+/* a computer: the player keeps the width of a phone held sideways, in the middle */
+@media (min-width: 700px) and (min-height: 561px) {
+  .pl { padding-left: max(16px, calc(50vw - 270px)); padding-right: max(16px, calc(50vw - 270px)); }
+}
+/* landscape: two columns */
+@media (orientation: landscape) and (max-height: 560px) {
+  .pl { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "padbar top" "pads reel" "pads tabs" "pads subs" "pads knobs" "bar knobs"; column-gap: 18px; row-gap: 6px; }
+  .pl-top { grid-area: top; height: 30px; }
+  .pl-reel { grid-area: reel; min-height: 48px; max-height: 70px; height: 56px; }
+  .pl-tabs { grid-area: tabs; }
+  .pl-tab { height: 32px; gap: 4px; }
+  .pl-subs { grid-area: subs; }
+  .pl-sub { height: 26px; }
+  .pl-knobs { grid-area: knobs; align-self: start; }
+  .pl-k svg { width: 44px; height: 38px; }
+  .pl-padbar { grid-area: padbar; height: 30px; }
+  .pl-pill, .pl-oct { height: 30px; }
+  .pl-pads { grid-area: pads; align-self: stretch; grid-template-rows: repeat(4, minmax(0, 1fr)); }
+  .pl-pad { height: auto; min-height: 32px; }
+  .pl-bar { grid-area: bar; align-self: end; }
+  .pl-b { height: 40px; }
+}
 </style>
 </head>
 <body class="standalone">
 <!-- generated by scripts/gen_standalone.py: edit the sources, not this file -->
-<!-- Heimat in the browser: the start gate, the pads and the file sheet.
+<!-- Heimat in the browser: the start gate and the file sheet (the player is player.html).
      Inserted by scripts/gen_standalone.py; see src/web/standalone.js. -->
 <div class="sgate" role="dialog" aria-modal="true" aria-labelledby="sGateT">
   <div class="sgate-in">
     <p class="sgate-k">Heimat</p>
     <h1 id="sGateT">A tape and microsound instrument, in this browser</h1>
-    <p>The same engine as on the Move. Load a sound or record one, play the pads at the bottom, shape it with the knobs.</p>
+    <p>The same engine as on the Move. Load a sound or record one from the menu, play the pads, shape it with the knobs.</p>
     <button class="sgo" id="sStart" type="button">Start</button>
     <p class="sgate-s" id="sGateMsg">On an iPhone: if you hear nothing, turn the volume up and check the silent switch.</p>
   </div>
@@ -352,23 +477,98 @@ body.standalone .toast { bottom: calc(260px + env(safe-area-inset-bottom)); }
   <button class="abtn" id="sOfferGo" type="button">Save to Files</button>
   <button class="sx" id="sOfferX" type="button" aria-label="Not now">×</button>
 </div>
-<section class="sdeck" id="sDeck" aria-label="Pads">
-  <div class="sbar">
-    <button class="sbtn" id="sOpen" type="button" aria-label="Load a sound">Load</button>
-    <button class="sbtn" id="sMic" type="button" aria-pressed="false">Input</button>
-    <span class="smode" title="Pad Mode, in the Play panel"><span id="sMode">Pitch</span><span class="swide"> pads</span></span>
-    <span class="sload" id="sLoad"></span>
-    <button class="sbtn" id="sMore" type="button" aria-expanded="false" aria-controls="sMenu">More</button>
-    <button class="sbtn" id="sFold" type="button" aria-expanded="true" aria-controls="sPads">Hide</button>
+<!-- Heimat in the browser: the player, the instrument's face on a phone.
+     The Move's surface in a hand: the reel always in view, five tabs for the
+     Track buttons, eight knobs for the encoders, the modifiers and transport,
+     thirty-two pads. Inserted by scripts/gen_standalone.py; see player.js. -->
+<div class="pl" id="pl" aria-label="Heimat">
+  <div class="pl-top">
+    <span class="pl-mark">HEIMAT</span>
+    <span class="pl-spl" id="plSpl">S--/--</span>
+    <span class="pl-fill"></span>
+    <span class="pl-bpm" id="plBpm"></span>
+    <span class="pl-rec" id="plRec" hidden>REC</span>
+    <button type="button" class="pl-menu" id="plMenuBtn" aria-label="Menu: sound, patches, editor" aria-expanded="false" aria-controls="plMenu">
+      <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 1h14M1 6h14M1 11h14" stroke="currentColor" stroke-width="1.6" fill="none"></path></svg>
+    </button>
   </div>
-  <div class="smenu" id="sMenu" hidden>
-    <button class="sbtn" id="sPatOut" type="button">Export patches</button>
-    <button class="sbtn" id="sPatIn" type="button">Import patches</button>
+
+  <div class="pl-reel" id="plReel">
+    <canvas id="plWave" aria-label="The reel: tap a splice to select it"></canvas>
+    <div class="pl-read" id="plRead" hidden>
+      <div class="pl-read-l"><span id="plReadT"></span><span id="plReadH"></span></div>
+      <span class="pl-read-v" id="plReadV"></span>
+    </div>
   </div>
-  <div class="spads" id="sPads"></div>
-  <input type="file" id="sFile" accept="audio/*,.wav,.wave,.aif,.aiff,.mp3,.m4a,.caf,.flac" hidden>
-  <input type="file" id="sPatFile" accept=".json,application/json" hidden>
-</section>
+
+  <div class="pl-tabs" id="plTabs" role="tablist" aria-label="Pages"></div>
+  <div class="pl-subs" id="plSubs"></div>
+
+  <div class="pl-knobs" id="plKnobs"></div>
+
+  <div class="pl-bar" id="plBar">
+    <button type="button" class="pl-b" id="plShift" aria-pressed="false">SHIFT</button>
+    <button type="button" class="pl-b pl-mod" data-src="0" aria-label="Hold LFO 1 and turn a knob">LFO1</button>
+    <button type="button" class="pl-b pl-mod" data-src="1" aria-label="Hold LFO 2 and turn a knob">LFO2</button>
+    <button type="button" class="pl-b pl-mod" data-src="2" aria-label="Hold the Envelope and turn a knob">ENV</button>
+    <button type="button" class="pl-b pl-play" id="plPlay" aria-label="Play" aria-pressed="false">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5l9 5.5-9 5.5z" fill="currentColor"></path></svg>
+    </button>
+    <button type="button" class="pl-b pl-recb" id="plRecB" aria-label="Record (Shift: into a new splice)" aria-pressed="false">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="currentColor"></circle></svg>
+    </button>
+    <button type="button" class="pl-b" id="plMark" aria-label="Marker at the playhead (Shift: join with the next splice)">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M3 1h8" stroke="currentColor" stroke-width="1.8" fill="none"></path></svg>
+    </button>
+    <button type="button" class="pl-b" id="plUndo" aria-label="Undo (hold: try changes, they come back on release)">
+      <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M5 2L1.5 5.5 5 9M2 5.5h8a4 4 0 010 8H7" stroke="currentColor" stroke-width="1.8" fill="none"></path></svg>
+    </button>
+  </div>
+
+  <div class="pl-padbar">
+    <button type="button" class="pl-pill" id="plPadMode">PADS PITCH</button>
+    <span class="pl-fill"></span>
+    <button type="button" class="pl-oct pl-oct-l" id="plOctDown" aria-label="Octave down">−</button>
+    <span class="pl-oct-v" id="plOct">C4</span>
+    <button type="button" class="pl-oct pl-oct-r" id="plOctUp" aria-label="Octave up">+</button>
+  </div>
+  <div class="pl-pads" id="plPads" aria-label="Pads"></div>
+
+  <div class="pl-sheet" id="plMenu" hidden role="dialog" aria-modal="true" aria-labelledby="plMenuT">
+    <div class="pl-sheet-in">
+      <div class="pl-sheet-h"><span id="plMenuT">Heimat</span><span class="pl-load" id="plLoad"></span><button type="button" class="pl-x" id="plMenuX" aria-label="Close">×</button></div>
+      <div class="pl-sec">
+        <h3>Sound</h3>
+        <div class="pl-grid">
+          <button type="button" class="pl-mi" id="plOpen">Load a sound</button>
+          <button type="button" class="pl-mi" id="plMic" aria-pressed="false">Input: off</button>
+          <button type="button" class="pl-mi" id="plSave">Save the reel</button>
+          <button type="button" class="pl-mi" id="plAuto">Auto-splice</button>
+          <button type="button" class="pl-mi" id="plNew">New empty reel</button>
+          <button type="button" class="pl-mi" id="plClear">Clear markers</button>
+        </div>
+      </div>
+      <div class="pl-sec">
+        <h3>Patches <span class="pl-seg"><button type="button" id="plPSave" aria-pressed="true">Save</button><button type="button" id="plPLoad" aria-pressed="false">Load</button></span></h3>
+        <div class="pl-slots" id="plSlots"></div>
+        <div class="pl-grid">
+          <button type="button" class="pl-mi" id="plInit">Init patch</button>
+          <button type="button" class="pl-mi" id="plExport">Export patches</button>
+          <button type="button" class="pl-mi" id="plImport">Import patches</button>
+        </div>
+      </div>
+      <div class="pl-sec">
+        <div class="pl-grid">
+          <button type="button" class="pl-mi pl-strong" id="plEditor">Open the full editor</button>
+        </div>
+        <p class="pl-note">The editor shows every control at once, the reel to edit by hand, the modulators and the routes. Settings and patches stay in this browser.</p>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="plFile" accept="audio/*,.wav,.wave,.aif,.aiff,.mp3,.m4a,.caf,.flac" hidden>
+  <input type="file" id="plPatFile" accept=".json,application/json" hidden>
+</div>
+<button type="button" class="pl-back" id="plBack" hidden>Back to the player</button>
 
 <div class="wrap">
   <header class="bar">
@@ -708,10 +908,10 @@ registerProcessor("heimat", HeimatProcessor);
 <script>
 /* Heimat in the browser, without a Move: this script runs the instrument in
  * an audio worklet and stands in for the Move's remote connection, so the
- * editor below works unchanged. It adds what the Move's hardware gave: a
- * start button (browsers only make sound after a tap), thirty-two pads, a
- * way to load a sound, the microphone, and a place for settings, patches and
- * reels (this browser's storage). Saved reels come to the person as WAV files.
+ * editor works unchanged. It also keeps the settings, patches and reels in
+ * this browser's storage, loads sounds, opens the microphone and hands saved
+ * reels to the person as WAV files. The player (src/web/player.js), the face
+ * on the phone, talks to it through window.heimatStandalone.
  *
  * Built into docs/play/index.html by scripts/gen_standalone.py, with the
  * engine (build/wasm/heimat.wasm, from src/dsp/heimat.c) and the worklet
@@ -723,6 +923,7 @@ registerProcessor("heimat", HeimatProcessor);
   const listeners = [];
   let node = null, ctx = null, started = false, micStream = null, micSrc = null;
   let lastState = null;
+  const stateSubs = [], loadSubs = [];
 
   /* ---------------------------------------------------- the remote, here */
   window.schwungRemote = {
@@ -751,7 +952,7 @@ registerProcessor("heimat", HeimatProcessor);
     }
     if (routes !== null && routes !== undefined) out[PREFIX + "mod_routes"] = routes;
     for (const cb of listeners) { try { cb(out); } catch (e) { console.error(e); } }
-    padsFollow(s);
+    for (const f of stateSubs) { try { f(s, routes); } catch (e) { console.error(e); } }
   }
 
   /* ---------------------------------------------------- storage */
@@ -851,7 +1052,14 @@ registerProcessor("heimat", HeimatProcessor);
       while (queue.length) node.port.postMessage(queue.shift());
       document.getElementById("sStart").closest(".sgate").hidden = true;
       document.body.classList.add("splaying");
-      if (!reel && !statePath) say("Load a sound, or record one with the microphone");
+      if (!reel && !statePath) say("Load a sound from the menu, or record one");
+      if (navigator.requestMIDIAccess) {                  /* computers with MIDI (not Safari): a controller plays Heimat */
+        navigator.requestMIDIAccess().then((acc) => {
+          const hook = (inp) => { inp.onmidimessage = (e) => { const d = e.data; if (d && d.length) midi(d[0], d[1] || 0, d[2] || 0); }; };
+          acc.inputs.forEach(hook);
+          acc.onstatechange = (e) => { if (e.port.type === "input" && e.port.state === "connected") hook(e.port); };
+        }).catch(() => { /* no MIDI: the pads */ });
+      }
       document.addEventListener("visibilitychange", () => { if (!document.hidden && ctx.state !== "running") ctx.resume(); });
     } catch (e) {
       console.error(e);
@@ -866,12 +1074,8 @@ registerProcessor("heimat", HeimatProcessor);
   function setSession(type) {
     try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* older Safari */ }
   }
-  function loadNow(l) {
-    const el = document.getElementById("sLoad");
-    if (!el || !l) return;
-    const v = String(l).split(" ");
-    el.textContent = "DSP " + Math.round(+v[0] * 100) + "%";
-  }
+  let dspLoad = "";
+  function loadNow(l) { if (l) { dspLoad = String(l); for (const f of loadSubs) f(dspLoad); } }
 
   /* ---------------------------------------------------- loading a sound */
   async function loadFile(file) {
@@ -909,29 +1113,29 @@ registerProcessor("heimat", HeimatProcessor);
 
   /* ---------------------------------------------------- the microphone */
   const IN_CLAUDE = !!(window.claude && window.claude.use);   /* published inside claude.ai: no microphone there */
+  /* returns whether the input is on afterwards */
   async function toggleMic() {
-    const b = document.getElementById("sMic");
-    if (IN_CLAUDE && !micStream) { say("No microphone inside claude.ai: open Heimat from its own site to record"); return; }
+    if (IN_CLAUDE && !micStream) { say("No microphone inside claude.ai: open Heimat from its own site to record"); return false; }
     if (micStream) {
       micStream.getTracks().forEach((t) => t.stop());
       if (micSrc) micSrc.disconnect();
       micStream = null; micSrc = null;
       setSession("playback");
-      b.setAttribute("aria-pressed", "false");
       say("Input off");
-      return;
+      return false;
     }
     try {
       setSession("play-and-record");
       micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       micSrc = ctx.createMediaStreamSource(micStream);
       micSrc.connect(node);
-      b.setAttribute("aria-pressed", "true");
       say("Input on: use headphones, or the speaker feeds the microphone");
+      return true;
     } catch (e) {
       setSession("playback");
       micStream = null;
       say("The microphone is not allowed here");
+      return false;
     }
   }
 
@@ -1017,67 +1221,7 @@ registerProcessor("heimat", HeimatProcessor);
     } catch (e) { say("That file holds no Heimat patches"); }
   }
 
-  /* ---------------------------------------------------- the pads */
-  const SPLICE_COLORS = ["#ff3d9a", "#ff9a1f", "#d4ff3a", "#3affc8", "#57c7ff", "#b38cff"];
-  const held = new Map();                       /* pointerId -> {i, note} */
-  let P = null;
-  function param(k, def) { return lastState && lastState[k] !== undefined ? +lastState[k] : def; }
-  function padNote(i) {
-    const pm = param("pad_mode", 0) | 0;
-    const sel = param("v_sel", 0) | 0;
-    if (pm === 1) return param("splice_base", 36) + Math.floor(sel / 32) * 32 + i;
-    if (pm === 0) return (param("root_note", 60) | 0) + (Math.floor(i / 8) - 1) * 5 + (i % 8);
-    return 36 + i;
-  }
   function midi(a, b, c) { if (node) node.port.postMessage({ t: "midi", a, b, c }); }
-  function buildPads() {
-    const g = document.getElementById("sPads");
-    for (let row = 3; row >= 0; row--) for (let col = 0; col < 8; col++) {
-      const i = row * 8 + col, b = document.createElement("button");
-      b.type = "button"; b.className = "spad"; b.dataset.i = i;
-      b.setAttribute("aria-label", "Pad " + (i + 1));
-      g.appendChild(b);
-    }
-    P = [...g.children].sort((a, b) => a.dataset.i - b.dataset.i);
-    const down = (ev) => {
-      const b = ev.target.closest(".spad");
-      if (!b || !node) return;
-      ev.preventDefault();
-      try { b.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ }
-      const i = +b.dataset.i, note = Math.max(0, Math.min(127, padNote(i)));
-      held.set(ev.pointerId, { i, note });
-      midi(0x90, note, 100);
-      b.classList.add("on");
-    };
-    const up = (ev) => {
-      const h = held.get(ev.pointerId);
-      if (!h) return;
-      held.delete(ev.pointerId);
-      midi(0x80, h.note, 0);
-      if (![...held.values()].some((x) => x.i === h.i)) P[h.i].classList.remove("on");
-    };
-    g.addEventListener("pointerdown", down);
-    g.addEventListener("pointerup", up);
-    g.addEventListener("pointercancel", up);
-    g.addEventListener("contextmenu", (e) => e.preventDefault());
-  }
-  let padKey = "";
-  function padsFollow(s) {
-    if (!P) return;
-    const pm = s.pad_mode | 0, ns = s.v_ns | 0, sel = s.v_sel | 0, root = s.root_note | 0;
-    const key = pm + ":" + ns + ":" + sel + ":" + root + ":" + (s.splice_base | 0);
-    if (key === padKey) return;
-    padKey = key;
-    const bank = Math.floor(sel / 32);
-    for (let i = 0; i < 32; i++) {
-      let c = "";
-      if (pm === 1) { const idx = bank * 32 + i; c = idx < ns ? (idx === sel ? "#efe6d2" : SPLICE_COLORS[idx % SPLICE_COLORS.length]) : ""; }
-      else if (pm === 0) { const r = ((padNote(i) - root) % 12 + 12) % 12; c = r === 0 ? "#d4ff3a" : r === 7 ? "#57c7ff" : ""; }
-      P[i].style.setProperty("--pc", c || "transparent");
-      P[i].classList.toggle("lit", !!c);
-    }
-    document.getElementById("sMode").textContent = ["Pitch", "Splice", "Drone"][pm] || "";
-  }
 
   /* ---------------------------------------------------- messages */
   let sayT = 0;
@@ -1090,41 +1234,782 @@ registerProcessor("heimat", HeimatProcessor);
 
   /* ---------------------------------------------------- wiring */
   function wire() {
-    buildPads();
     document.getElementById("sStart").addEventListener("click", start);
-    const fl = document.getElementById("sFile");
-    document.getElementById("sOpen").addEventListener("click", () => fl.click());
-    fl.addEventListener("change", () => { loadFile(fl.files[0]); fl.value = ""; });
-    document.getElementById("sMic").addEventListener("click", toggleMic);
     document.getElementById("sOfferGo").addEventListener("click", takeOffered);
     document.getElementById("sOfferX").addEventListener("click", closeOffer);
-    document.getElementById("sPatOut").addEventListener("click", exportPatches);
-    const pi = document.getElementById("sPatFile");
-    document.getElementById("sPatIn").addEventListener("click", () => pi.click());
-    pi.addEventListener("change", () => { importPatches(pi.files[0]); pi.value = ""; });
-    document.getElementById("sMore").addEventListener("click", () => {
-      const m = document.getElementById("sMenu"); m.hidden = !m.hidden;
-      document.getElementById("sMore").setAttribute("aria-expanded", m.hidden ? "false" : "true");
-    });
-    const fold = document.getElementById("sFold");
-    fold.addEventListener("click", () => {
-      const d = document.getElementById("sDeck"), f = d.classList.toggle("folded");
-      fold.setAttribute("aria-expanded", f ? "false" : "true");
-      fold.textContent = f ? "Pads" : "Hide";
-    });
     const save = document.getElementById("bSave");
     if (save) save.title = "Save the reel as a WAV file";
-    /* computers with MIDI (not Safari): any connected controller plays Heimat */
-    if (navigator.requestMIDIAccess) {
-      document.getElementById("sStart").addEventListener("click", () => {
-        navigator.requestMIDIAccess().then((acc) => {
-          const hook = (inp) => { inp.onmidimessage = (e) => { const d = e.data; if (d && d.length) midi(d[0], d[1] || 0, d[2] || 0); }; };
-          acc.inputs.forEach(hook);
-          acc.onstatechange = (e) => { if (e.port.type === "input" && e.port.state === "connected") hook(e.port); };
-        }).catch(() => { /* no MIDI: the pads */ });
-      }, { once: true });
+  }
+  window.heimatStandalone = {
+    start, loadFile, toggleMic, importPatches, exportPatches, say, midi,
+    set(k, v) { send({ t: "set", k: String(k), v: String(v) }); },
+    get(k) { return ask(k); },
+    onState(f) { stateSubs.push(f); },
+    onLoad(f) { loadSubs.push(f); },
+    get state() { return lastState; }, get running() { return !!node; }, get micOn() { return !!micStream; }, get dspLoad() { return dspLoad; },
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();
+})();
+</script>
+<script>
+/* Heimat in the browser: the player, Heimat's face on a phone.
+ *
+ * It is the Move's surface for a hand: the reel always in view (touching a
+ * knob shows its name and value there, as the Move's screen does), five tabs
+ * for the Track buttons (pressed again: the next page of the family), eight
+ * knobs for the encoders (drag up or down; Shift for fine steps; a double tap
+ * puts a control back to its start), the modifiers (Shift; LFO 1, LFO 2 and
+ * the Envelope held to route them), the transport, and thirty-two pads.
+ * The menu holds the sound, the patches and the full editor.
+ *
+ * The parameter table, the pages and the readings come from the Move's own
+ * UI (src/ui.js, the parts marked @player-shared), copied in by
+ * scripts/gen_standalone.py. The engine is reached through
+ * window.heimatStandalone (src/web/standalone.js). MIT License, part of Heimat. */
+(function () {
+  "use strict";
+  let P = {}, S = {};                          /* the parameters, and the few live readings fmtParam uses */
+  /* ---- from src/ui.js ---- */
+/* @player-shared begin: from here to the matching end, this code is also
+ * part of the browser player (scripts/gen_standalone.py): plain data, no host calls */
+const PD = {
+    gene_size:   { t: 'f', min: 0, max: 1, lab: 'GENE', name: 'Gene-Size' },
+    slide:       { t: 'f', min: 0, max: 1, lab: 'SLDE', name: 'Slide' },
+    morph:       { t: 'f', min: 0, max: 1, lab: 'MRP', name: 'Morph' },
+    vari_speed:  { t: 'f', min: -1, max: 1, lab: 'SPD', name: 'Vari-Speed' },
+    organize:    { t: 'f', min: 0, max: 1, lab: 'ORG', name: 'Organize' },
+    volume:      { t: 'f', min: 0, max: 1, lab: 'VOL', name: 'Volume' },
+    sos:         { t: 'f', min: 0, max: 1, lab: 'SOS', name: 'Sound On Sound' },
+    in_gain:     { t: 'e', opts: ['-3dB', '0dB', '+6dB', '+12dB'], lab: 'GAIN', name: 'Input Gain' },
+    rec_source:  { t: 'e', opts: ['MIX', 'INPUT'], lab: 'SRC', name: 'Record Source' },
+    rec_sync:    { t: 'e', opts: ['OFF', 'ON'], lab: 'SYNC', name: 'Record Sync' },
+    clock_source:{ t: 'e', opts: ['OFF', 'INTERNAL', 'MOVE', 'MIDI'], lab: 'CLK', name: 'Clock' },
+    clock_div:   { t: 'e', opts: ['1/16', '1/8', '1/4', '1/2', '1 BAR'], lab: 'DIV', name: 'Clock Division' },
+    bpm:         { t: 'i', min: 20, max: 300, lab: 'BPM', name: 'Internal BPM' },
+    clock_mode:  { t: 'e', opts: ['AUTO', 'GENE SHIFT', 'TIME STRETCH'], lab: 'ACT', name: 'Clock Action' },
+    pad_mode:    { t: 'e', opts: ['PITCH', 'SPLICE', 'DRONE'], lab: 'PADS', name: 'Pad Mode' },
+    play_mode:   { t: 'e', opts: ['CLASSIC', 'MOMENTARY', 'TRIG LOOP'], lab: 'PLAY', name: 'Play Gate' },
+    root_note:   { t: 'i', min: 0, max: 127, lab: 'ROOT', name: 'Root Note' },
+    octave_transpose: { t: 'i', min: -3, max: 3, lab: 'OCT', name: 'Octave' },
+    gene_window: { t: 'e', opts: ['EDGE', 'TUKEY', 'GAUSS', 'TRIANGLE', 'EXPODEC', 'REXPODEC'], lab: 'ENV', name: 'Gene Envelope' },
+    scatter:     { t: 'f', min: 0, max: 1, lab: 'SCAT', name: 'Scatter' },
+    spread:      { t: 'f', min: 0, max: 12, lab: 'SPRD', name: 'Pitch Spread', step: 0.05 },
+    width:       { t: 'f', min: 0, max: 1, lab: 'WIDE', name: 'Stereo Width' },
+    threshold:   { t: 'f', min: 0, max: 1, lab: 'THR', name: 'Threshold' },
+    thr_mode:    { t: 'e', opts: ['OFF', 'LOUD', 'QUIET'], lab: 'SEL', name: 'Selective' },
+    splice_base: { t: 'i', min: 0, max: 120, lab: 'BASE', name: 'Splice Pad Base' },
+    organize_mode: { t: 'e', opts: ['END OF GENE', 'IMMEDIATE'], lab: 'ORGM', name: 'Organize Change' },
+    bend_range:  { t: 'i', min: 0, max: 12, lab: 'BEND', name: 'Bend Range' },
+    release_ms:  { t: 'f', min: 1, max: 2000, lab: 'REL', name: 'Release ms', step: 5 },
+    splice_source: { t: 'e', opts: ['MARKERS', 'DIVIDE'], lab: 'SPL', name: 'Splice Source' },
+    divide:      { t: 'i', min: 1, max: 32, lab: 'DIV', name: 'Divide Into' },
+    mcr1:        { t: 'f', min: -16, max: 16, lab: 'CH2', name: 'Chord 2nd Gene', step: 0.05 },
+    mcr2:        { t: 'f', min: -16, max: 16, lab: 'CH3', name: 'Chord 3rd Gene', step: 0.05 },
+    mcr3:        { t: 'f', min: -16, max: 16, lab: 'CH4', name: 'Chord 4th Gene', step: 0.05 },
+    save_48k:    { t: 'e', opts: ['OFF', 'ON'], lab: '48K', name: 'Save at 48 kHz' },
+    mute:        { t: 'e', opts: ['OFF', 'ON'], lab: 'MUTE', name: 'Mute' },
+    eq_low:      { t: 'f', min: -15, max: 15, lab: 'LOW', name: 'EQ Low', step: 0.25 },
+    eq_mid:      { t: 'f', min: -15, max: 15, lab: 'MID', name: 'EQ Mid', step: 0.25 },
+    eq_freq:     { t: 'f', min: 100, max: 8000, lab: 'FREQ', name: 'EQ Mid Freq', log: true },
+    eq_high:     { t: 'f', min: -15, max: 15, lab: 'HIGH', name: 'EQ High', step: 0.25 },
+    rev_mix:     { t: 'f', min: 0, max: 1, lab: 'REV', name: 'Reverb Mix' },
+    rev_size:    { t: 'f', min: 0, max: 1, lab: 'SIZE', name: 'Reverb Size' },
+    rev_predelay: { t: 'f', min: 7, max: 500, lab: 'PRE', name: 'Pre-Delay', log: true },
+    rev_reverse: { t: 'e', opts: ['OFF', 'ON'], lab: 'RVRS', name: 'Reverb Reverse' },
+    rev_decay:   { t: 'f', min: 0, max: 1, lab: 'DCAY', name: 'Reverb Decay' },
+    rev_damp:    { t: 'f', min: 0, max: 1, lab: 'ABSB', name: 'Absorb' },
+    rev_tilt:    { t: 'f', min: -1, max: 1, lab: 'TILT', name: 'Reverb Tilt' },
+    rev_depth:   { t: 'f', min: -1, max: 1, lab: 'DPTH', name: 'Modulation Depth' },
+    rev_speed:   { t: 'f', min: 0, max: 1, lab: 'SPD', name: 'Modulation Speed' },
+    fx_rec:      { t: 'e', opts: ['OFF', 'ON'], lab: 'RFX', name: 'Record Through FX' },
+    hd_mix:      { t: 'f', min: 0, max: 1, lab: 'MIX', name: 'Heads Mix' },
+    hd_time:     { t: 'e', opts: ['2BAR', '1BAR', '1/2.', '1/2', '1/4.', '1/4', '1/8.', '1/8', '1/8T', '1/16', '16T', '1/32', '1/64', '128'], lab: 'TIME', name: 'Heads Time' },
+    hd_heads:    { t: 'i', min: 1, max: 4, lab: 'HEAD', name: 'Heads' },
+    hd_spacing:  { t: 'f', min: 0, max: 1, lab: 'SPAC', name: 'Head Spacing' },
+    hd_fdbk:     { t: 'f', min: 0, max: 1, lab: 'FDBK', name: 'Heads Feedback' },
+    hd_reverse:  { t: 'f', min: 0, max: 1, lab: 'REV', name: 'Reverse Heads' },
+    hd_wear:     { t: 'e', opts: ['DARK', 'THIN', 'CRSH', 'WARM', 'FOLD', 'FUZZ'], lab: 'WEAR', name: 'Wear' },
+    hd_wear_amt: { t: 'f', min: 0, max: 1, lab: 'WAMT', name: 'Wear Amount' },
+    hd_mode:     { t: 'e', opts: ['FADE', 'GLID', 'RISE', 'FALL'], lab: 'MODE', name: 'Heads Mode' },
+    hd_route:    { t: 'e', opts: ['OWN', 'CROS', 'CHN', 'WNDR'], lab: 'ROUT', name: 'Heads Routing' },
+    hd_freeze:   { t: 'e', opts: ['OFF', 'ON'], lab: 'FRZ', name: 'Freeze Heads' },
+    spread_mode: { t: 'e', opts: ['FREE', 'SEMI', 'OCT', '5TH', 'MAJ', 'MIN'], lab: 'INTV', name: 'Spread Intervals' },
+    gene_reverse: { t: 'f', min: 0, max: 1, lab: 'GREV', name: 'Gene Reverse' },
+    pattern:     { t: 'e', opts: ['OFF', '2', '3', '4', '5', '6', '8', '12', '16', '32'], lab: 'PATT', name: 'Pattern' },
+    pattern_seed: { t: 'i', min: 1, max: 999, lab: 'SEED', name: 'Pattern Seed' },
+    rec_length:  { t: 'e', opts: ['FREE', '1 BAR', '2 BARS', '4 BARS', '8 BARS', '16 BARS'], lab: 'LEN', name: 'Record Length' },
+    rec_after:   { t: 'e', opts: ['PLAY', 'OVERDUB'], lab: 'AFTR', name: 'After Recording' },
+    rec_trim:    { t: 'e', opts: ['OFF', '50MS', '100MS', '200MS', '300MS', '500MS'], lab: 'KEYS', name: 'Trim Key Noise' },
+    filter:      { t: 'f', min: -1, max: 1, lab: 'FILT', name: 'Filter' },
+    mod_restart: { t: 'e', opts: ['OFF', 'ON'], lab: 'MRST', name: 'Restart Mods On Clock' },
+    in_gate:     { t: 'e', opts: ['OFF', '-70DB', '-60DB', '-50DB', '-40DB'], lab: 'GATE', name: 'Input Gate' },
+    mod_wave_shape: { t: 'e', opts: ['SINE', 'TRI', 'UP', 'DOWN', 'SQR', 'RAND', 'SMTH'], lab: 'SHP', name: 'LFO 1 Shape' },
+    mod_wave_rate:  { t: 'f', min: 0, max: 1, lab: 'RATE', name: 'LFO 1 Rate' },
+    mod_wave_sync:  { t: 'e', opts: ['FREE', '4BAR', '2BAR', '1BAR', '1/2', '1/4', '1/8', '1/16'], lab: 'SYNC', name: 'LFO 1 Sync' },
+    mod_wave_retrig: { t: 'e', opts: ['OFF', 'ON'], lab: 'RST', name: 'LFO 1 Restart On Pads' },
+    mod_lfo2_shape: { t: 'e', opts: ['SINE', 'TRI', 'UP', 'DOWN', 'SQR', 'RAND', 'SMTH'], lab: 'SHP', name: 'LFO 2 Shape' },
+    mod_lfo2_rate:  { t: 'f', min: 0, max: 1, lab: 'RATE', name: 'LFO 2 Rate' },
+    mod_lfo2_sync:  { t: 'e', opts: ['FREE', '4BAR', '2BAR', '1BAR', '1/2', '1/4', '1/8', '1/16'], lab: 'SYNC', name: 'LFO 2 Sync' },
+    mod_lfo2_retrig: { t: 'e', opts: ['OFF', 'ON'], lab: 'RST', name: 'LFO 2 Restart On Pads' },
+    mod_env_attack: { t: 'f', min: 0, max: 1, lab: 'ATK', name: 'Envelope Attack' },
+    mod_env_decay:  { t: 'f', min: 0, max: 1, lab: 'DCY', name: 'Envelope Decay' },
+    mod_env_mode:   { t: 'e', opts: ['AD', 'HOLD', 'LOOP'], lab: 'MODE', name: 'Envelope Mode' },
+    mod_env_trigger: { t: 'e', opts: ['PADS', 'CLOCK', 'BOTH'], lab: 'TRIG', name: 'Envelope Trigger' },
+};
+const DEFAULTS = {
+    gene_size: 0, slide: 0, morph: 0.18, vari_speed: 0.5, organize: 0, volume: 0.8, sos: 1, in_gain: 1, rec_source: 0,
+    rec_sync: 0, clock_source: 0, clock_div: 2, bpm: 120, clock_mode: 0, pad_mode: 0, play_mode: 1, root_note: 60,
+    octave_transpose: 0, gene_window: 0, scatter: 0, spread: 0, width: 0, threshold: 0.5, thr_mode: 0, splice_base: 36, organize_mode: 0, bend_range: 2, release_ms: 15, splice_source: 0, divide: 8,
+    mcr1: 2, mcr2: 3, mcr3: 4, save_48k: 0, mute: 0,
+    eq_low: 0, eq_mid: 0, eq_freq: 1000, eq_high: 0,
+    rev_mix: 0, rev_size: 0.5, rev_predelay: 20, rev_reverse: 0, rev_decay: 0.5, rev_damp: 0.4, rev_tilt: 0, rev_depth: 0, rev_speed: 0.35, fx_rec: 0,
+    hd_mix: 0, hd_time: 7, hd_heads: 2, hd_spacing: 0.3, hd_fdbk: 0.45, hd_reverse: 0, hd_wear: 0, hd_wear_amt: 0, hd_mode: 0, hd_route: 0, hd_freeze: 0,
+    spread_mode: 0, gene_reverse: 0,
+    pattern: 0, pattern_seed: 1, rec_length: 0, rec_after: 0,
+    mod_wave_shape: 0, mod_wave_rate: 0.4, mod_wave_sync: 0, mod_wave_retrig: 0,
+    mod_lfo2_shape: 1, mod_lfo2_rate: 0.25, mod_lfo2_sync: 0, mod_lfo2_retrig: 0,
+    mod_env_attack: 0.1, mod_env_decay: 0.4, mod_env_mode: 0, mod_env_trigger: 0, rec_trim: 0, in_gate: 2, filter: 0, mod_restart: 0,
+};
+
+/* the eight cells of each page = the eight encoders */
+const PAGES = {
+    play:  ['gene_size', 'slide', 'morph', 'vari_speed', 'organize', 'filter', 'volume', 'clock_div'],
+    reel:  ['@splice', '@start', '@end', '@zoom', '@sens', '@divide', 'gene_size', 'slide'],
+    rec:   ['sos', 'in_gain', 'rec_source', 'rec_sync', 'clock_source', 'bpm', 'clock_div', 'clock_mode'],
+    mod: [
+        ['mod_wave_shape', 'mod_wave_rate', 'mod_wave_sync', 'mod_wave_retrig', 'mod_lfo2_shape', 'mod_lfo2_rate', 'mod_lfo2_sync', 'mod_lfo2_retrig'],
+        ['mod_env_attack', 'mod_env_decay', 'mod_env_mode', 'mod_env_trigger', 'mod_restart', null, null, null],
+    ],
+    loop:  ['rec_length', 'rec_after', 'rec_trim', 'rec_sync', 'sos', 'rec_source', 'bpm', 'in_gate'],
+    setup: [
+        ['gene_window', 'scatter', 'spread', 'width', 'threshold', 'thr_mode', 'spread_mode', 'gene_reverse'],
+        ['pattern', 'pattern_seed', 'scatter', 'spread', 'spread_mode', 'gene_reverse', 'width', 'gene_window'],
+        ['eq_low', 'eq_mid', 'eq_freq', 'eq_high', 'hd_mix', 'rev_mix', 'fx_rec', 'volume'],
+        ['hd_time', 'hd_heads', 'hd_spacing', 'hd_fdbk', 'hd_reverse', 'hd_wear_amt', 'hd_mix', 'hd_freeze'],
+        ['hd_wear', 'hd_mode', 'hd_route', 'hd_time', 'hd_fdbk', 'hd_wear_amt', 'hd_mix', 'hd_freeze'],
+        ['rev_mix', 'rev_size', 'rev_predelay', 'rev_decay', 'rev_damp', 'rev_depth', 'rev_speed', 'rev_tilt'],
+        ['rev_reverse', 'rev_predelay', 'rev_size', 'rev_decay', 'rev_damp', 'rev_tilt', 'rev_mix', 'fx_rec'],
+        ['pad_mode', 'play_mode', 'root_note', 'octave_transpose', 'splice_base', 'organize_mode', 'bend_range', 'release_ms'],
+        ['splice_source', 'divide', 'mcr1', 'mcr2', 'mcr3', 'save_48k', 'mute', 'volume'],
+    ],
+};
+const VIRT = {
+    '@splice': { lab: 'SPLC', name: 'Splice' }, '@start': { lab: 'STRT', name: 'Splice Start' },
+    '@end': { lab: 'END', name: 'Splice End' }, '@zoom': { lab: 'ZOOM', name: 'Zoom' },
+    '@sens': { lab: 'SENS', name: 'Detect Sensitivity' }, '@divide': { lab: 'DIV', name: 'Divide Equal' },
+};
+
+/* @player-shared begin: the readings of the controls, as the screen shows them (needs P and S) */
+function geneSeconds(gk, spliceS) {
+    const tmax = Math.max(0.001, Math.min(4, spliceS)), x = Math.max(0, Math.min(1, (gk - 0.005) / 0.995));
+    return tmax * Math.pow(0.0005 / tmax, Math.pow(x, 1.4));
+}
+function fmtMs(ms) { return ms >= 1000 ? (ms / 1000).toFixed(2) + 's' : (ms >= 10 ? ms.toFixed(0) : ms.toFixed(1)) + 'ms'; }
+
+function fmtParam(key) {
+    if (key[0] === '@') return '';
+    const d = PD[key], v = P[key];
+    if (d.t === 'e') return d.opts[Math.max(0, Math.min(d.opts.length - 1, v | 0))];
+    if (d.t === 'i') return String(v | 0);
+    if (key === 'vari_speed') return (v >= 0 ? '+' : '') + v.toFixed(2);
+    if (key === 'release_ms') return (v | 0) + 'ms';
+    if (key === 'filter') {
+        const ax = Math.abs(v);
+        if (ax < 0.004) return 'OPEN';
+        const fc = v < 0 ? 20000 * Math.pow(2, -9 * ax) : 20 * Math.pow(2, 9 * ax);
+        return (v < 0 ? 'LP ' : 'HP ') + (fc >= 1000 ? (fc / 1000).toFixed(fc >= 10000 ? 0 : 1) + 'k' : Math.round(fc));
     }
-    window.heimatStandalone = { start, loadFile, get state() { return lastState; }, get running() { return !!node; }, padNote, importPatches, exportPatches };
+    if (key === 'mod_wave_rate' || key === 'mod_lfo2_rate') {
+        const sy = P[key === 'mod_wave_rate' ? 'mod_wave_sync' : 'mod_lfo2_sync'] | 0;
+        if (sy) return PD.mod_wave_sync.opts[sy];
+        const hz = 0.02 * Math.pow(1000, v);
+        return (hz < 1 ? hz.toFixed(2) : hz.toFixed(1)) + 'Hz';
+    }
+    if (key === 'mod_env_attack' || key === 'mod_env_decay') return fmtMs(1000 * 0.001 * Math.pow(5000, v));
+    if (key === 'gene_size') return S.gms !== undefined ? fmtMs(S.gms) : v.toFixed(2);
+    if (key === 'spread') return v.toFixed(1) + 'st';
+    if (key === 'threshold') return Math.round(-60 + 60 * v) + 'dB';
+    if (key === 'eq_low' || key === 'eq_mid' || key === 'eq_high') return (v > 0 ? '+' : '') + v.toFixed(1) + 'dB';
+    if (key === 'eq_freq') return v >= 1000 ? (v / 1000).toFixed(v >= 5000 ? 1 : 2) + 'kHz' : Math.round(v) + 'Hz';
+    if (key === 'rev_decay') { const t = revDecaySec(); return t === Infinity ? 'INF' : (t < 10 ? t.toFixed(1) : Math.round(t)) + 's'; }
+    if (key === 'rev_predelay') return Math.round(v) + 'ms';
+    if (key === 'rev_size') return revSpace();
+    if (key === 'rev_tilt') return Math.abs(v) < 0.01 ? 'FLAT' : (v < 0 ? 'DARK ' : 'BRIGHT ') + Math.round(Math.abs(v) * 100);
+    if (key === 'rev_depth') return revDepthName();
+    if (key === 'rev_speed') { const hz = revRate(); return hz < 10 ? hz.toFixed(hz < 1 ? 2 : 1) + 'Hz' : Math.round(hz) + 'Hz'; }
+    if (key === 'rev_mix' || key === 'rev_damp') return Math.round(v * 100) + '%';
+    if (key === 'gene_reverse') return Math.round(v * 100) + '%';
+    if (key === 'hd_mix' || key === 'hd_spacing' || key === 'hd_fdbk' || key === 'hd_reverse' || key === 'hd_wear_amt') return Math.round(v * 100) + '%';
+    return v.toFixed(2);
+}
+/* the reverb as in the DSP: Size as a length factor, Decay as seconds (longer in bigger spaces) */
+function revScale() { return 0.04 * Math.pow(125, Math.max(0, Math.min(1, P.rev_size))); }
+function revDecaySec() {
+    if (P.rev_decay >= 0.995) return Infinity;
+    return 0.12 * Math.pow(500, Math.max(0, P.rev_decay) / 0.995) * Math.max(0.25, Math.min(2.2, Math.sqrt(revScale())));
+}
+function revRate() { return 0.05 * Math.pow(4000, Math.max(0, Math.min(1, P.rev_speed))); }
+const REV_SPACES = [[0.15, 'BOX'], [0.38, 'ROOM'], [0.6, 'STUDIO'], [0.78, 'HALL'], [0.92, 'CAVE'], [1.01, 'SKY']];
+function revSpace() { return REV_SPACES.find((s) => P.rev_size < s[0])[1]; }
+function revDepthName() {
+    const d = P.rev_depth;
+    if (Math.abs(d) < 0.02) return 'STILL';
+    if (d < 0) return 'CYC ' + Math.round(-d * 100);
+    return d > 0.85 ? 'SHIMMER' : 'ERG ' + Math.round(d / 0.85 * 100);
+}
+function norm(key) {
+    const d = PD[key];
+    if (!d) return 0;
+    if (d.t === 'e') return d.opts.length > 1 ? P[key] / (d.opts.length - 1) : 0;
+    if (d.log) return Math.log(Math.max(d.min, P[key]) / d.min) / Math.log(d.max / d.min);
+    return (P[key] - d.min) / (d.max - d.min);
+}
+
+/* ---- end of src/ui.js ---- */
+
+  const $ = (id) => document.getElementById(id);
+  const H = () => window.heimatStandalone;
+  const MODS = ["LFO 1", "LFO 2", "ENV"];
+  const NOTE = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const SPLICE_COLORS = ["#d4ff3a", "#57c7ff", "#ff9a1f", "#b38cff", "#ffe14a", "#3affc8", "#ff3d9a", "#ff5a4a"];
+  const TABS = [
+    { name: "PLAY", pages: [["PLAY", PAGES.play], ["MICRO", PAGES.setup[0]], ["MICRO 2", PAGES.setup[1]]] },
+    { name: "REEL", pages: [["REEL", PAGES.reel], ["SETUP 1", PAGES.setup[7]], ["SETUP 2", PAGES.setup[8]]] },
+    { name: "REC", pages: [["REC", PAGES.rec], ["LOOP", PAGES.loop]] },
+    { name: "FX", pages: [["EQ", PAGES.setup[2]], ["HEADS", PAGES.setup[3]], ["HEADS 2", PAGES.setup[4]], ["REVERB", PAGES.setup[5]], ["REVERB 2", PAGES.setup[6]]] },
+    { name: "MOD", pages: [["MOD 1", PAGES.mod[0]], ["MOD 2", PAGES.mod[1]]] },
+  ];
+  const ui = { tab: 0, sub: [0, 0, 0, 0, 0], shift: false, hold: -1, holdUsed: false, touch: -1, readUntil: 0, msg: null, undoHold: null, tempLatched: false,
+    zoom: 0, sens: 0.6, divN: 8, slotMode: "save", confirm: "" };
+  const L = { fr: 0, sr: 44100, ns: 0, sel: 0, mk: [], gp: [], pkMax: null, pkMin: null, pk: "", run: 0, rec: 0, arm: 0, rpos: 0, bpm: 120, pat: new Set(), routes: [] };
+  const localEdit = {};                         /* key -> time: the knob wins over the engine's echo for a moment */
+
+  /* ---------------------------------------------------- the engine */
+  function set(k, v) { H().set(k, v); }
+  function setP(key, value) {
+    const d = PD[key];
+    if (!d) return;
+    if (d.t === "e") value = Math.max(0, Math.min(d.opts.length - 1, Math.round(value)));
+    else if (d.t === "i") value = Math.max(d.min, Math.min(d.max, Math.round(value)));
+    else value = Math.max(d.min, Math.min(d.max, value));
+    if (P[key] === value) return;
+    P[key] = value;
+    localEdit[key] = Date.now();
+    if (ui.undoHold) ui.undoHold.used = true;
+    set(key, d.t === "f" ? value.toFixed(4) : String(value));
+  }
+  function csv(v) { return String(v || "").split(",").filter((x) => x !== "").map(Number); }
+  function onState(s, routes) {
+    const now = Date.now();
+    for (const k in PD) if (s[k] !== undefined && !(localEdit[k] && now - localEdit[k] < 700)) P[k] = +s[k];
+    S.gms = s.v_gms;
+    L.fr = +s.v_fr || 0; L.sr = +s.v_sr || 44100; L.ns = +s.v_ns || 0; L.sel = +s.v_sel || 0;
+    L.mk = csv(s.v_mk); L.gp = csv(s.v_gp); L.run = +s.v_run || 0; L.rec = +s.v_rec || 0; L.arm = +s.v_arm || 0; L.rpos = +s.v_rpos || 0;
+    L.bpm = +s.v_bpm || P.bpm || 120;
+    L.pat = new Set(csv(s.v_pat));
+    if (s.v_pk !== L.pk) { L.pk = s.v_pk || ""; parsePeaks(L.pk); }
+    if (typeof routes === "string" && !(localEdit["@routes"] && now - localEdit["@routes"] < 700)) {
+      L.routes = routes.split(",").filter(Boolean).map((r) => { const [k, sr, a, b] = r.split(":"); return { k, s: +sr, a: +a, b: b === undefined ? (+sr < 2 ? 1 : 0) : +b }; });
+    }
+    render();
+  }
+  function parsePeaks(s) {
+    const n = Math.floor(s.length / 4);
+    L.pkMax = new Float32Array(n); L.pkMin = new Float32Array(n);
+    for (let i = 0; i < n; i++) { L.pkMax[i] = (parseInt(s.substr(i * 4, 2), 16) - 128) / 127; L.pkMin[i] = (parseInt(s.substr(i * 4 + 2, 2), 16) - 128) / 127; }
+  }
+
+  /* ---------------------------------------------------- pages and knobs */
+  function pageKeys() { return TABS[ui.tab].pages[ui.sub[ui.tab]][1]; }
+  function spliceRange(i) {
+    const edges = [0].concat(L.mk).concat([L.fr]);
+    i = Math.max(0, Math.min(edges.length - 2, i));
+    return [edges[i], edges[i + 1]];
+  }
+  function label(key) { return key[0] === "@" ? VIRT[key].lab : PD[key].lab; }
+  function longName(key) { return key[0] === "@" ? VIRT[key].name : PD[key].name; }
+  function fmtTime(f) { const s = f / (L.sr || 44100); return s < 10 ? s.toFixed(2) + "s" : s.toFixed(1) + "s"; }
+  function valueText(key) {
+    if (key === "@splice") return L.ns ? "S" + String(L.sel + 1).padStart(2, "0") : "--";
+    if (key === "@start") return fmtTime(spliceRange(L.sel)[0]);
+    if (key === "@end") return fmtTime(spliceRange(L.sel)[1]);
+    if (key === "@zoom") return "x" + (1 << ui.zoom);
+    if (key === "@sens") return Math.round(ui.sens * 100) + "%";
+    if (key === "@divide") return String(ui.divN);
+    return fmtParam(key);
+  }
+  function normOf(key) {
+    if (key === "@splice") return L.ns > 1 ? L.sel / (L.ns - 1) : 0;
+    if (key === "@start") return L.fr ? spliceRange(L.sel)[0] / L.fr : 0;
+    if (key === "@end") return L.fr ? spliceRange(L.sel)[1] / L.fr : 0;
+    if (key === "@zoom") return ui.zoom / 7;
+    if (key === "@sens") return ui.sens;
+    if (key === "@divide") return (ui.divN - 1) / 31;
+    return Math.max(0, Math.min(1, norm(key)));
+  }
+  function routeOf(src, key) { return L.routes.find((r) => r.s === src && r.k === key); }
+  function setRoute(src, key, amt) {
+    amt = Math.max(-1, Math.min(1, Math.round(amt * 100) / 100));
+    const i = L.routes.findIndex((r) => r.s === src && r.k === key);
+    if (Math.abs(amt) < 0.005) { if (i >= 0) L.routes.splice(i, 1); }
+    else if (i >= 0) L.routes[i].a = amt;
+    else if (L.routes.length < 16) L.routes.push({ k: key, s: src, a: amt, b: src < 2 ? 1 : 0 });
+    else { flash("16 ROUTES AT MOST", ""); return; }
+    localEdit["@routes"] = Date.now();
+    set("mod_set", src + " " + key + " " + amt.toFixed(2));
+  }
+
+  /* knob gestures: drag up or down (or right and left); Shift for fine; a
+   * double tap puts the control back where it starts; with a modulator held,
+   * the drag sets its depth and a tap swings it both ways or one way */
+  let drag = null, lastTap = { i: -1, t: 0 };
+  function knobDown(i, ev) {
+    const key = pageKeys()[i];
+    if (!key) return;
+    ev.preventDefault();
+    try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ }
+    const d = PD[key];
+    drag = { i, key, x: ev.clientX, y: ev.clientY, moved: false, n0: normOf(key), v0: P[key], steps: 0,
+      r0: ui.hold >= 0 ? (routeOf(ui.hold, key) || { a: 0 }).a : 0, sel0: L.sel, pos0: null, div0: ui.divN, zoom0: ui.zoom, sens0: ui.sens };
+    if (key === "@start" || key === "@end") {
+      const idx = key === "@start" ? L.sel - 1 : L.sel;
+      drag.mIdx = idx; drag.pos0 = idx >= 0 && idx < L.mk.length ? L.mk[idx] : null;
+    }
+    ui.touch = i; ui.readUntil = Infinity;
+    if (d && d.t !== "f" && ui.hold >= 0) flash(MODS[ui.hold] + ": NOT FOR " + d.lab, "only smooth controls take a route");
+    render();
+  }
+  function knobMove(i, ev) {
+    if (!drag || drag.i !== i) return;
+    const px = (drag.y - ev.clientY) + (ev.clientX - drag.x) * 0.6;
+    if (!drag.moved && Math.abs(px) < 4) return;
+    drag.moved = true;
+    const key = drag.key, d = PD[key], fine = ui.shift ? 4 : 1;
+    if (ui.hold >= 0) {
+      ui.holdUsed = true;
+      if (!d || d.t !== "f") return;
+      setRoute(ui.hold, key, drag.r0 + px / (180 * fine));
+      render(); return;
+    }
+    if (key === "@splice") { const n = Math.round(px / 22); if (L.ns) set("sel_splice", ((drag.sel0 + n) % L.ns + L.ns) % L.ns); }
+    else if (key === "@start" || key === "@end") {
+      if (drag.pos0 === null) { flash(key === "@start" ? "REEL START" : "REEL END", "the reel's own edge does not move"); return; }
+      const view = viewRange(), perPx = (view[1] - view[0]) / Math.max(1, wave.clientWidth || 300);
+      const pos = Math.max(1, Math.round(drag.pos0 + px * perPx / fine));
+      set("marker_move", drag.mIdx + "," + pos);
+      L.mk[drag.mIdx] = pos;
+    }
+    else if (key === "@zoom") ui.zoom = Math.max(0, Math.min(7, drag.zoom0 + Math.round(px / 22)));
+    else if (key === "@sens") ui.sens = Math.max(0, Math.min(1, drag.sens0 + px / (220 * fine)));
+    else if (key === "@divide") ui.divN = Math.max(1, Math.min(32, drag.div0 + Math.round(px / 16)));
+    else if (d.t === "f") {
+      const n = Math.max(0, Math.min(1, drag.n0 + px / (220 * fine)));
+      setP(key, d.log ? d.min * Math.pow(d.max / d.min, n) : d.min + n * (d.max - d.min));
+    } else if (d.t === "i" && d.max - d.min > 16) setP(key, drag.v0 + Math.round(px / (5 * fine)));
+    else setP(key, drag.v0 + Math.round(px / 22));
+    render();
+  }
+  function knobUp(i) {
+    if (!drag || drag.i !== i) return;
+    const key = drag.key, moved = drag.moved;
+    drag = null;
+    if (!moved) {
+      if (ui.hold >= 0) {                          /* a tap with a modulator held: both ways / one way */
+        const r = routeOf(ui.hold, key);
+        ui.holdUsed = true;
+        if (r) { r.b = r.b ? 0 : 1; localEdit["@routes"] = Date.now(); set("mod_pol", ui.hold + " " + key); flash(MODS[ui.hold] + " > " + longName(key), r.b ? "BOTH WAYS" : "ONE WAY"); }
+        else flash(MODS[ui.hold] + ": NO ROUTE ON " + label(key), "turn the knob to make one");
+      } else if (lastTap.i === i && Date.now() - lastTap.t < 320 && key[0] !== "@") {
+        setP(key, DEFAULTS[key]);                  /* double tap: back to the start, as Delete + knob on the Move */
+        flash(longName(key), "back to " + valueText(key));
+        lastTap = { i: -1, t: 0 };
+      } else lastTap = { i, t: Date.now() };
+    } else if (key === "@divide") { set("markers_divide", ui.divN); flash("DIVIDED INTO " + ui.divN, ""); }
+    ui.readUntil = Date.now() + 900;
+    render();
+  }
+
+  /* ---------------------------------------------------- building the surface */
+  const knobEls = [], padEls = [];
+  let wave = null;
+  function buildKnobs() {
+    const g = $("plKnobs");
+    for (let i = 0; i < 8; i++) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pl-k";
+      b.innerHTML = '<span class="pl-k-l"></span><svg viewBox="0 0 62 56" aria-hidden="true">' +
+        '<circle cx="31" cy="30" r="22" fill="none" stroke="#242424" stroke-width="5" stroke-dasharray="103.7 34.6" transform="rotate(135 31 30)"></circle>' +
+        '<circle class="arc" cx="31" cy="30" r="22" fill="none" stroke="#d4ff3a" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 200" transform="rotate(135 31 30)"></circle>' +
+        '<circle cx="31" cy="30" r="15" fill="#141414" stroke="rgba(239,230,210,.25)"></circle>' +
+        '<line class="ptr" x1="31" y1="30" x2="31" y2="18" stroke="#efe6d2" stroke-width="2.4" stroke-linecap="round"></line>' +
+        '<circle class="mod" cx="53" cy="7" r="4" fill="#ff3d9a" visibility="hidden"></circle></svg><span class="pl-k-v"></span>';
+      b.addEventListener("pointerdown", (e) => knobDown(i, e));
+      b.addEventListener("pointermove", (e) => knobMove(i, e));
+      b.addEventListener("pointerup", () => knobUp(i));
+      b.addEventListener("pointercancel", () => knobUp(i));
+      g.appendChild(b);
+      knobEls.push({ b, l: b.querySelector(".pl-k-l"), v: b.querySelector(".pl-k-v"), arc: b.querySelector(".arc"), ptr: b.querySelector(".ptr"), mod: b.querySelector(".mod") });
+    }
+  }
+  function buildTabs() {
+    const t = $("plTabs");
+    TABS.forEach((tab, ti) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pl-tab"; b.setAttribute("role", "tab");
+      b.innerHTML = "<span></span><span class=\"pl-dots\">" + tab.pages.map(() => "<i></i>").join("") + "</span>";
+      b.querySelector("span").textContent = tab.name;
+      b.addEventListener("click", () => {
+        if (ui.tab === ti) ui.sub[ti] = (ui.sub[ti] + 1) % tab.pages.length;   /* pressed again: the next page */
+        ui.tab = ti; ui.touch = -1;
+        render();
+      });
+      t.appendChild(b);
+    });
+  }
+  function padNote(i) {
+    const pm = P.pad_mode | 0;
+    if (pm === 1) return (P.splice_base !== undefined ? P.splice_base : 36) + Math.floor(L.sel / 32) * 32 + i;
+    if (pm === 0) return (P.root_note | 0) + (Math.floor(i / 8) - 1) * 5 + (i % 8);
+    return 36 + i;
+  }
+  const heldPads = new Map();                  /* pointerId -> {i, note} */
+  function reelPads() { return TABS[ui.tab].pages[ui.sub[ui.tab]][0] === "REEL"; }
+  function buildPads() {
+    const g = $("plPads");
+    for (let row = 3; row >= 0; row--) for (let col = 0; col < 8; col++) {
+      const i = row * 8 + col, b = document.createElement("button");
+      b.type = "button"; b.className = "pl-pad"; b.dataset.i = i;
+      b.setAttribute("aria-label", "Pad " + (i + 1));
+      g.appendChild(b);
+    }
+    for (let i = 0; i < 32; i++) padEls[i] = g.querySelector('[data-i="' + i + '"]');
+    g.addEventListener("pointerdown", (ev) => {
+      const b = ev.target.closest(".pl-pad");
+      if (!b || !H().running) return;
+      ev.preventDefault();
+      try { b.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ }
+      const i = +b.dataset.i;
+      if (reelPads()) {                           /* on REEL the pads pick splices and play them while held */
+        const idx = Math.floor(L.sel / 32) * 32 + i;
+        if (idx < L.ns) { set("sel_splice", idx); set("play_latch", 1); L.sel = idx; }
+        heldPads.set(ev.pointerId, { i, note: -1 });
+      } else {
+        const note = Math.max(0, Math.min(127, padNote(i)));
+        heldPads.set(ev.pointerId, { i, note });
+        H().midi(0x90, note, 100);
+      }
+      if (ui.undoHold) ui.undoHold.used = true;
+      renderPads();
+    });
+    const up = (ev) => {
+      const h = heldPads.get(ev.pointerId);
+      if (!h) return;
+      heldPads.delete(ev.pointerId);
+      if (h.note < 0) { if (![...heldPads.values()].some((x) => x.note < 0)) set("play_latch", 0); }
+      else H().midi(0x80, h.note, 0);
+      renderPads();
+    };
+    g.addEventListener("pointerup", up);
+    g.addEventListener("pointercancel", up);
+    g.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+
+  /* ---------------------------------------------------- the bar */
+  function wireBar() {
+    const sh = $("plShift");
+    let shDown = 0, shPrev = false;
+    sh.addEventListener("pointerdown", (e) => { e.preventDefault(); shDown = Date.now(); shPrev = ui.shift; ui.shift = true; render(); });
+    sh.addEventListener("pointerup", () => { ui.shift = Date.now() - shDown < 300 ? !shPrev : false; render(); });   /* tap: latch; hold: while held */
+    document.querySelectorAll(".pl-mod").forEach((b) => {
+      const src = +b.dataset.src;
+      b.addEventListener("pointerdown", (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } ui.hold = src; ui.holdUsed = false; render(); });
+      const up = () => {
+        if (ui.hold !== src) return;
+        if (!ui.holdUsed) flash(MODS[src], "hold it and turn a knob to route it");
+        ui.hold = -1; render();
+      };
+      b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
+    });
+    $("plPlay").addEventListener("click", () => { const on = L.run ? 0 : 1; set("play_latch", on); L.run = on; render(); });
+    const rec = $("plRecB");
+    rec.addEventListener("pointerdown", (e) => { e.preventDefault(); set(ui.shift ? "rec_toggle_new" : "rec_toggle", "key"); if (ui.shift) { ui.shift = false; render(); } });
+    rec.addEventListener("pointerup", () => set("rec_key_up", 1));          /* Trim Key Noise counts from the release: a tap on the glass is heard too */
+    rec.addEventListener("pointercancel", () => set("rec_key_up", 1));
+    $("plMark").addEventListener("click", () => {
+      if (ui.shift) { set("marker_del_cur", 1); flash("SPLICES JOINED", ""); ui.shift = false; render(); return; }
+      if (L.fr < 2) { flash("NO REEL YET", "load or record a sound"); return; }
+      set("marker_add", "play"); flash("MARKER", "at the playhead");
+    });
+    const und = $("plUndo");
+    und.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (ui.hold >= 0) { set("mod_clear", ui.hold); L.routes = L.routes.filter((r) => r.s !== ui.hold); localEdit["@routes"] = Date.now(); ui.holdUsed = true; flash(MODS[ui.hold] + " ROUTES CLEARED", ""); return; }
+      if (ui.shift) {                               /* Shift + Undo: TEMP stays on until Undo again */
+        ui.tempLatched = !ui.tempLatched; ui.shift = false;
+        set("temp", ui.tempLatched ? "begin" : "end");
+        flash(ui.tempLatched ? "TEMP ON" : "TEMP: ALL BACK", ui.tempLatched ? "Undo puts everything back" : "");
+        render(); return;
+      }
+      if (ui.tempLatched) { ui.tempLatched = false; set("temp", "end"); flash("TEMP: ALL BACK", ""); render(); return; }
+      ui.undoHold = { used: false }; set("temp", "begin"); render();
+    });
+    const undUp = () => {
+      if (!ui.undoHold) return;
+      const used = ui.undoHold.used;
+      ui.undoHold = null;
+      if (used) { set("temp", "end"); flash("TEMP: ALL BACK", "everything you changed while holding"); }
+      else { set("temp", "cancel"); set("undo", 1); flash("UNDO", ""); }
+      render();
+    };
+    und.addEventListener("pointerup", undUp); und.addEventListener("pointercancel", undUp);
+    $("plPadMode").addEventListener("click", () => setP("pad_mode", ((P.pad_mode | 0) + 1) % 3) || render());
+    $("plOctDown").addEventListener("click", () => { setP("octave_transpose", (P.octave_transpose | 0) - 1); render(); });
+    $("plOctUp").addEventListener("click", () => { setP("octave_transpose", (P.octave_transpose | 0) + 1); render(); });
+  }
+
+  /* ---------------------------------------------------- the reel */
+  function viewRange() {
+    if (!L.fr) return [0, 1];
+    if (!ui.zoom) return [0, L.fr];
+    const [a, b] = spliceRange(L.sel), mid = (a + b) / 2, w = L.fr / (1 << ui.zoom);
+    const lo = Math.max(0, Math.min(L.fr - w, mid - w / 2));
+    return [lo, lo + w];
+  }
+  function drawReel() {
+    const c = wave, r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const W = Math.max(1, Math.round(r.width * dpr)), Hh = Math.max(1, Math.round(r.height * dpr));
+    if (c.width !== W || c.height !== Hh) { c.width = W; c.height = Hh; }
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, W, Hh);
+    if (!L.fr || !L.pkMax) {
+      g.fillStyle = "rgba(239,230,210,.55)"; g.font = (13 * dpr) + "px 'Courier Prime', monospace"; g.textAlign = "center";
+      g.fillText(H() && H().running ? "Empty reel: load a sound from the menu, or record" : "", W / 2, Hh / 2 + 4 * dpr);
+      return;
+    }
+    const [va, vb] = viewRange(), xOf = (f) => (f - va) / (vb - va) * W, mid = Hh / 2, amp = Hh / 2 - 4 * dpr;
+    const [sa, sb] = spliceRange(L.sel);
+    g.fillStyle = "rgba(212,255,58,.08)"; g.fillRect(xOf(sa), 0, xOf(sb) - xOf(sa), Hh);
+    const n = L.pkMax.length;
+    g.fillStyle = "rgba(239,230,210,.55)";
+    for (let x = 0; x < W; x += Math.max(1, Math.round(dpr))) {
+      const f = va + (x / W) * (vb - va), k = Math.min(n - 1, Math.floor(f / L.fr * n));
+      const top = mid - L.pkMax[k] * amp, bot = mid - L.pkMin[k] * amp;
+      g.fillRect(x, top, Math.max(1, Math.round(dpr)), Math.max(1, bot - top));
+    }
+    g.fillStyle = "#ff3d9a";
+    for (const m of L.mk) { const x = xOf(m); if (x >= 0 && x <= W) g.fillRect(x - dpr * 0.75, 0, 1.5 * dpr, Hh); }
+    g.fillStyle = "#d4ff3a";
+    L.gp.forEach((p, k) => { const x = xOf(p); if (x >= 0 && x <= W) g.fillRect(x - dpr, 6 * dpr + (k * 13 % Math.max(1, Hh - 22 * dpr)), 3 * dpr, 10 * dpr); });
+    if (L.rec) { g.fillStyle = "#ff3d9a"; const x = xOf(L.rpos); g.fillRect(x - dpr, 0, 2 * dpr, Hh); }
+  }
+
+  /* ---------------------------------------------------- messages over the reel */
+  function flash(title, hint, color) { ui.msg = { title, hint, color: color || "#d4ff3a", until: Date.now() + 1300 }; render(); }
+
+  /* ---------------------------------------------------- render */
+  function render() {
+    if (!knobEls.length) return;
+    const keys = pageKeys(), now = Date.now();
+    /* top */
+    $("plSpl").textContent = L.ns ? "S" + String(L.sel + 1).padStart(2, "0") + "/" + String(L.ns).padStart(2, "0") : "S--/--";
+    $("plBpm").textContent = Math.round(L.bpm) + " BPM";
+    $("plRec").hidden = !L.rec;
+    /* tabs and pages */
+    [...$("plTabs").children].forEach((b, ti) => {
+      b.setAttribute("aria-selected", ti === ui.tab ? "true" : "false");
+      [...b.querySelectorAll(".pl-dots i")].forEach((d, n) => d.classList.toggle("on", n === ui.sub[ti]));
+    });
+    const subs = $("plSubs"), pages = TABS[ui.tab].pages;
+    if (subs.dataset.tab !== String(ui.tab)) {
+      subs.dataset.tab = ui.tab; subs.innerHTML = "";
+      pages.forEach((pg, n) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "pl-sub"; b.textContent = pg[0];
+        b.addEventListener("click", () => { ui.sub[ui.tab] = n; ui.touch = -1; render(); });
+        subs.appendChild(b);
+      });
+    }
+    [...subs.children].forEach((b, n) => b.setAttribute("aria-pressed", n === ui.sub[ui.tab] ? "true" : "false"));
+    /* knobs */
+    for (let i = 0; i < 8; i++) {
+      const k = knobEls[i], key = keys[i];
+      k.b.classList.toggle("none", !key);
+      if (!key) continue;
+      const route = ui.hold >= 0 ? routeOf(ui.hold, key) : null;
+      const shown = ui.hold >= 0 ? Math.abs(route ? route.a : 0) : normOf(key);
+      const a = (135 + 270 * normOf(key)) * Math.PI / 180;
+      k.l.textContent = label(key);
+      k.v.textContent = ui.hold >= 0 ? (PD[key] && PD[key].t === "f" ? ((route && route.a > 0) ? "+" : "") + Math.round((route ? route.a : 0) * 100) + "%" : "—") : valueText(key);
+      k.arc.setAttribute("stroke-dasharray", (103.7 * shown).toFixed(1) + " 200");
+      k.arc.setAttribute("stroke", ui.hold >= 0 ? "#ff3d9a" : "#d4ff3a");
+      k.ptr.setAttribute("x2", (31 + 12 * Math.cos(a)).toFixed(1));
+      k.ptr.setAttribute("y2", (30 + 12 * Math.sin(a)).toFixed(1));
+      k.mod.setAttribute("visibility", L.routes.some((r) => r.k === key) ? "visible" : "hidden");
+      k.b.classList.toggle("on", ui.touch === i && (drag || now < ui.readUntil));
+      k.b.setAttribute("aria-label", longName(key) + " " + valueText(key));
+    }
+    /* the readout over the reel */
+    const rd = $("plRead");
+    let show = false, t = "", h = "", v = "", col = "#d4ff3a";
+    if (ui.touch >= 0 && keys[ui.touch] && (drag || now < ui.readUntil)) {
+      const key = keys[ui.touch];
+      show = true;
+      if (ui.hold >= 0) {
+        const r = routeOf(ui.hold, key);
+        t = MODS[ui.hold] + " > " + longName(key); v = ((r && r.a > 0) ? "+" : "") + Math.round((r ? r.a : 0) * 100) + "%";
+        h = r ? (r.b ? "both ways" : "one way") + "; tap: the other" : "turn to route it"; col = "#ff3d9a";
+      } else { t = longName(key); v = valueText(key); h = ui.shift ? "Shift: fine steps" : "drag; double tap: back to start"; }
+    } else if (ui.hold >= 0) { show = true; t = MODS[ui.hold] + " held"; h = "turn a knob: depth; Undo: clear its routes"; col = "#ff3d9a"; }
+    else if (ui.msg && now < ui.msg.until) { show = true; t = ui.msg.title; h = ui.msg.hint; v = ""; col = ui.msg.color; }
+    rd.hidden = !show;
+    if (show) { $("plReadT").textContent = t; $("plReadH").textContent = h; $("plReadV").textContent = v; rd.style.setProperty("--rc", col); }
+    /* the bar */
+    $("plShift").setAttribute("aria-pressed", ui.shift ? "true" : "false");
+    document.querySelectorAll(".pl-mod").forEach((b) => b.classList.toggle("on", +b.dataset.src === ui.hold));
+    $("plPlay").setAttribute("aria-pressed", L.run ? "true" : "false");
+    const rb = $("plRecB");
+    rb.setAttribute("aria-pressed", L.rec ? "true" : "false");
+    rb.classList.toggle("armed", !!L.arm && !L.rec);
+    $("plUndo").classList.toggle("hot", !!ui.undoHold || ui.tempLatched);
+    /* pad bar */
+    const pm = P.pad_mode | 0;
+    $("plPadMode").textContent = "PADS " + (reelPads() ? "SPLICE" : PD.pad_mode.opts[pm] || "");
+    const pitch = pm === 0 && !reelPads();
+    ["plOctDown", "plOct", "plOctUp"].forEach((id) => { $(id).style.visibility = pitch ? "visible" : "hidden"; });
+    const root = (P.root_note | 0) + 12 * (P.octave_transpose | 0);
+    $("plOct").textContent = NOTE[((root % 12) + 12) % 12] + (Math.floor(root / 12) - 1);
+    renderPads();
+    drawReel();
+  }
+  function renderPads() {
+    const pm = reelPads() ? 1 : P.pad_mode | 0, bank = Math.floor(L.sel / 32), held = new Set([...heldPads.values()].map((h) => h.i));
+    for (let i = 0; i < 32; i++) {
+      const b = padEls[i];
+      let ring = "", fill = "";
+      if (pm === 1) {
+        const idx = bank * 32 + i;
+        if (idx < L.ns) { ring = idx === L.sel ? "#efe6d2" : SPLICE_COLORS[idx % SPLICE_COLORS.length]; fill = idx === L.sel ? "#2a2822" : "#171717"; }
+      } else if (pm === 0) {
+        const r = ((padNote(i) - (P.root_note | 0)) % 12 + 12) % 12;
+        if (r === 0) { ring = "#d4ff3a"; fill = "#1d2410"; } else if (r === 7) { ring = "#57c7ff"; fill = "#0f1c24"; }
+      }
+      b.style.setProperty("--pc", ring || "rgba(239,230,210,.14)");
+      b.style.setProperty("--pf", fill || "#141414");
+      b.classList.toggle("lit", !!fill);
+      b.classList.toggle("on", held.has(i));
+    }
+  }
+
+  /* ---------------------------------------------------- the menu */
+  function confirmTwice(id, what) {
+    if (ui.confirm === id) { ui.confirm = ""; return true; }
+    ui.confirm = id;
+    document.querySelectorAll(".pl-sheet .confirm").forEach((x) => x.classList.remove("confirm"));
+    const el = document.getElementById(id) || document.querySelector('[data-slot="' + id + '"]');
+    if (el) el.classList.add("confirm");
+    H().say(what);
+    return false;
+  }
+  function renderSlots() {
+    const g = $("plSlots");
+    if (!g.children.length) {
+      const mk = (n, txt, wide) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "pl-slot" + (wide ? " wide" : ""); b.dataset.slot = "slot" + n; b.textContent = txt;
+        b.addEventListener("click", () => slotTap(n));
+        g.appendChild(b);
+      };
+      mk(0, "Before Init", true);
+      for (let n = 1; n <= 16; n++) mk(n, String(n).padStart(2, "0"));
+    }
+    [...g.children].forEach((b, k) => {
+      const n = k;                                    /* 0 = Before Init, then 1..16 */
+      b.classList.toggle("full", L.pat.has(n));
+      b.classList.remove("confirm");
+      b.disabled = ui.slotMode === "save" && n === 0;
+    });
+    $("plPSave").setAttribute("aria-pressed", ui.slotMode === "save" ? "true" : "false");
+    $("plPLoad").setAttribute("aria-pressed", ui.slotMode === "load" ? "true" : "false");
+  }
+  function slotTap(n) {
+    if (ui.slotMode === "save") {
+      if (L.pat.has(n) && !confirmTwice("slot" + n, "Slot " + n + " holds a patch: tap again to replace it")) return;
+      set("patch_save", n); L.pat.add(n); H().say("Patch saved in slot " + n);
+    } else {
+      if (!L.pat.has(n)) { H().say((n ? "Slot " + n : "Before Init") + " is empty"); return; }
+      set("patch_load", n); H().say(n ? "Patch " + n + " loaded" : "The sound before Init is back");
+      closeMenu();
+    }
+    renderSlots();
+  }
+  function openMenu() {
+    ui.confirm = "";
+    document.querySelectorAll(".pl-sheet .confirm").forEach((x) => x.classList.remove("confirm"));
+    $("plMenu").hidden = false; $("plMenuBtn").setAttribute("aria-expanded", "true");
+    $("plMic").setAttribute("aria-pressed", H().micOn ? "true" : "false");
+    $("plMic").textContent = H().micOn ? "Input: on" : "Input: off";
+    const l = String(H().dspLoad || "").split(" ");
+    $("plLoad").textContent = l[0] ? "DSP " + Math.round(+l[0] * 100) + "%" : "";
+    renderSlots();
+  }
+  function closeMenu() { $("plMenu").hidden = true; $("plMenuBtn").setAttribute("aria-expanded", "false"); }
+  function wireMenu() {
+    $("plMenuBtn").addEventListener("click", openMenu);
+    $("plMenuX").addEventListener("click", closeMenu);
+    $("plMenu").addEventListener("click", (e) => { if (e.target === $("plMenu")) closeMenu(); });
+    const fl = $("plFile");
+    $("plOpen").addEventListener("click", () => fl.click());
+    fl.addEventListener("change", () => { H().loadFile(fl.files[0]); fl.value = ""; closeMenu(); });
+    $("plMic").addEventListener("click", async () => {
+      const on = await H().toggleMic();
+      $("plMic").setAttribute("aria-pressed", on ? "true" : "false");
+      $("plMic").textContent = on ? "Input: on" : "Input: off";
+    });
+    $("plSave").addEventListener("click", () => { set("save_reel", "auto"); H().say("Saving the reel"); closeMenu(); });
+    $("plAuto").addEventListener("click", () => { set("detect_markers", ui.sens.toFixed(2)); H().say("Listening for hits"); closeMenu(); });
+    $("plNew").addEventListener("click", () => { if (!confirmTwice("plNew", "Tap again: a new empty reel (Undo brings this one back)")) return; set("sample_path", ""); H().say("New empty reel"); closeMenu(); });
+    $("plClear").addEventListener("click", () => { if (!confirmTwice("plClear", "Tap again to clear every marker")) return; set("markers_clear", 1); H().say("Markers cleared"); closeMenu(); });
+    $("plPSave").addEventListener("click", () => { ui.slotMode = "save"; ui.confirm = ""; renderSlots(); });
+    $("plPLoad").addEventListener("click", () => { ui.slotMode = "load"; ui.confirm = ""; renderSlots(); });
+    $("plInit").addEventListener("click", () => {
+      if (!confirmTwice("plInit", "Tap again: every control back to the start; this sound goes to Before Init")) return;
+      set("init", 1); L.routes = []; localEdit["@routes"] = Date.now(); L.pat.add(0);
+      for (const k in DEFAULTS) if (PD[k] && !GLOBAL.has(k)) { P[k] = DEFAULTS[k]; localEdit[k] = Date.now(); }
+      H().say("Init: the sound before is in Before Init"); closeMenu(); render();
+    });
+    $("plExport").addEventListener("click", () => { H().exportPatches(); closeMenu(); });
+    const pf = $("plPatFile");
+    $("plImport").addEventListener("click", () => pf.click());
+    pf.addEventListener("change", () => { H().importPatches(pf.files[0]); pf.value = ""; });
+    $("plEditor").addEventListener("click", () => {
+      closeMenu();
+      document.body.classList.add("peditor"); $("plBack").hidden = false;
+      window.scrollTo(0, 0);
+      window.dispatchEvent(new Event("resize"));            /* the editor's drawings take their size now */
+    });
+    $("plBack").addEventListener("click", () => { document.body.classList.remove("peditor"); $("plBack").hidden = true; render(); });
+  }
+  /* the controls a patch leaves alone (the DSP's param_is_global) */
+  const GLOBAL = new Set(["splice_source", "divide", "splice_base", "sos", "in_gain", "rec_source", "rec_sync", "clock_source",
+    "bpm", "mute", "save_48k", "fx_rec", "rec_length", "rec_after", "rec_trim", "in_gate", "hd_freeze", "volume"]);
+
+  /* ---------------------------------------------------- start */
+  function wire() {
+    P = Object.assign({}, DEFAULTS);
+    wave = $("plWave");
+    buildTabs(); buildKnobs(); buildPads(); wireBar(); wireMenu();
+    wave.addEventListener("click", (e) => {                 /* tap a splice to select it */
+      if (!L.fr || !L.ns) return;
+      const r = wave.getBoundingClientRect(), [va, vb] = viewRange();
+      const f = va + (e.clientX - r.left) / r.width * (vb - va);
+      const idx = L.mk.filter((m) => m <= f).length;
+      set("sel_splice", Math.min(L.ns - 1, idx)); L.sel = Math.min(L.ns - 1, idx); render();
+    });
+    H().onState(onState);
+    window.addEventListener("resize", () => drawReel());
+    setInterval(() => { if (ui.readUntil && Date.now() > ui.readUntil && !drag) { ui.readUntil = 0; ui.touch = -1; render(); } else if (ui.msg && Date.now() > ui.msg.until) { ui.msg = null; render(); } }, 120);
+    render();
+    window.heimatPlayer = { ui, L, get P() { return P; }, render, padNote, pageKeys, TABS };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();
 })();

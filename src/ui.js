@@ -60,6 +60,8 @@ const SAMPLES_ROOT = '/data/UserData/UserLibrary/Samples';
 
 /* ------------------------------------------------------------- parameters */
 
+/* @player-shared begin: from here to the matching end, this code is also
+ * part of the browser player (scripts/gen_standalone.py): plain data, no host calls */
 const PD = {
     gene_size:   { t: 'f', min: 0, max: 1, lab: 'GENE', name: 'Gene-Size' },
     slide:       { t: 'f', min: 0, max: 1, lab: 'SLDE', name: 'Slide' },
@@ -186,6 +188,7 @@ const VIRT = {
     '@end': { lab: 'END', name: 'Splice End' }, '@zoom': { lab: 'ZOOM', name: 'Zoom' },
     '@sens': { lab: 'SENS', name: 'Detect Sensitivity' }, '@divide': { lab: 'DIV', name: 'Divide Equal' },
 };
+/* @player-shared end */
 const PAGE_NAMES = { play: 'PLAY', reel: 'REEL', rec: 'REC', setup: 'SETUP' };
 /* Each Track button opens its first page, pressed again the next:
  * Track 1 PLAY, MICRO, MICRO 2 · Track 2 REEL, SETUP 1, SETUP 2 ·
@@ -421,6 +424,7 @@ function meter(x, y, w, h, frac) {
 }
 
 /* Gene-Size as seconds, as in the DSP: from the splice (at most 4 s) down to 0.5 ms */
+/* @player-shared begin: the readings of the controls, as the screen shows them (needs P and S) */
 function geneSeconds(gk, spliceS) {
     const tmax = Math.max(0.001, Math.min(4, spliceS)), x = Math.max(0, Math.min(1, (gk - 0.005) / 0.995));
     return tmax * Math.pow(0.0005 / tmax, Math.pow(x, 1.4));
@@ -486,6 +490,7 @@ function norm(key) {
     return (P[key] - d.min) / (d.max - d.min);
 }
 
+/* @player-shared end */
 function morphGlyph() {
     const mm = S.mm | 0;
     return mm === 0 ? '-' : (mm === 1 ? '=' : String(Math.min(4, mm)));
@@ -976,7 +981,7 @@ function drawSetup() {
 const MENU = ['Load WAV...', 'New empty reel', 'Save reel', 'Save patch...', 'Load patch...', 'Init patch', 'Auto-splice',
     'Clear all markers', 'Undo', 'Clear heads', 'Trim splice...', 'About / DSP load'];
 const M_SAVE_PATCH = 3, M_LOAD_PATCH = 4, M_INIT = 5, M_ABOUT = 11;
-const VERSION = '0.16.0';
+const VERSION = '0.16.1';
 
 /* Patches: the sound (every control but the reel, recording and clock
  * settings) in sixteen slots. Slot 0 is what played before the last Init. */

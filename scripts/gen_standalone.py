@@ -5,8 +5,11 @@ that plays Heimat without a Move.
 It is the browser editor (src/web/web_ui.html) plus
   * the engine: build/wasm/heimat.wasm (scripts/build_wasm.sh), in base64,
   * the audio worklet that runs it: src/wasm/engine.js + src/wasm/processor.js,
-  * the standalone layer: src/web/standalone.{js,css,html} (start, pads,
-    files, microphone, storage).
+  * the standalone layer: src/web/standalone.{js,css,html} (start, files,
+    microphone, storage),
+  * the player, the face on a phone: src/web/player.{js,css,html}, with the
+    parameter table, pages and readings of the Move's UI (the parts of
+    src/ui.js between "@player-shared begin" and "@player-shared end").
 
   python3 scripts/gen_standalone.py          write docs/play/index.html
   python3 scripts/gen_standalone.py --check  exit 1 if it is out of date
@@ -23,7 +26,27 @@ def build():
     wasm = base64.b64encode(rd('build', 'wasm', 'heimat.wasm', mode='rb')).decode('ascii')
     worklet = rd('src', 'wasm', 'engine.js') + '\n' + rd('src', 'wasm', 'processor.js')
     js, css, frag = rd('src', 'web', 'standalone.js'), rd('src', 'web', 'standalone.css'), rd('src', 'web', 'standalone.html')
-    for name, text in (('worklet', worklet), ('standalone.js', js)):
+    ui = rd('src', 'ui.js')
+    shared, pos = [], 0
+    while True:
+        a = ui.find('/* @player-shared begin', pos)
+        if a < 0:
+            break
+        b = ui.find('/* @player-shared end */', a)
+        if b < 0:
+            sys.exit('gen_standalone: an @player-shared begin without its end in src/ui.js')
+        shared.append(ui[a:b])
+        pos = b + 1
+    if len(shared) < 2:
+        sys.exit('gen_standalone: the @player-shared parts of src/ui.js are missing')
+    player = rd('src', 'web', 'player.js')
+    if '/*@@PLAYER_SHARED@@*/' not in player:
+        sys.exit('gen_standalone: player.js lacks its /*@@PLAYER_SHARED@@*/ slot')
+    player = player.replace('/*@@PLAYER_SHARED@@*/', '/* ---- from src/ui.js ---- */\n' + '\n'.join(shared) + '/* ---- end of src/ui.js ---- */')
+    js = js + '</script>\n<script>\n' + player
+    css = css + rd('src', 'web', 'player.css')
+    frag = frag + rd('src', 'web', 'player.html')
+    for name, text in (('worklet', worklet), ('standalone.js', js.replace('</script>\n<script>\n', '', 1))):
         if '</script' in text.lower():
             sys.exit('gen_standalone: %s contains </script' % name)
 

@@ -357,26 +357,44 @@ Pages it lives at <https://cairndebil.github.io/schwung-heimat/play/>; it
 works in Safari on iPhone and iPad (iOS 15 or later), and in Chrome, Edge and
 Firefox on a computer.
 
+The page opens on the **player** (new in 0.16.1), the Move's surface for a
+hand, in portrait or landscape:
+
+* **The reel** stays in view at the top: splices, markers, the genes, the
+  record head. Tap a splice to select it. Touching a knob shows its name and
+  value there, large, as the Move's screen does.
+* **Five tabs** stand for the Track buttons: PLAY (PLAY, MICRO, MICRO 2),
+  REEL (REEL, SETUP 1, SETUP 2), REC (REC, LOOP), FX (EQ, HEADS, HEADS 2,
+  REVERB, REVERB 2) and MOD (MOD 1, MOD 2). Tap the open tab again for its
+  next page, as on the Move, or pick a page by name below the tabs.
+* **Eight knobs**, the encoders, with the Move's pages and labels: drag up or
+  down (or sideways). *Shift* gives fine steps; a double tap puts the control
+  back where it starts.
+* **The bar**: *Shift* (tap to latch, hold for a moment), *LFO1*, *LFO2* and
+  *ENV* (hold one and turn a knob: that modulator's depth, the percentage on
+  the reel; hold and tap a knob: both ways or one way; hold and tap Undo: clear
+  its routes), *Play*, *Record* (Shift: into a new splice; Trim Key Noise
+  counts from the release, a tap on the glass is heard too), *Marker* (Shift:
+  join with the next splice) and *Undo* (hold it while changing things: they
+  come back when you let go; Shift + Undo keeps TEMP on).
+* **Thirty-two pads**, four rows of eight in the Move's layout and colours,
+  following Pad Mode (the *PADS* button cycles Pitch, Splice and Drone; − and
+  + change the octave). On the REEL page they pick splices and play them while
+  held, as on the Move. Several fingers at once.
+* **The menu** (☰): load a sound (a WAV keeps its cue markers as splices;
+  anything else the browser can open — AIFF, MP3, M4A, CAF, FLAC — is decoded;
+  up to 2.9 minutes), the input (microphone or interface: use headphones),
+  save the reel (Save to Files on an iPhone, a download on a computer),
+  auto-splice, a new empty reel, clear markers, the patches (16 slots and
+  Before Init, Save or Load, Init with a second tap, export and import as one
+  JSON file) and **the full editor**, every control at once; a button brings
+  you back to the player.
 * **Start**: browsers only make sound after a tap. On an iPhone Heimat plays
   with the silent switch on too, on recent versions of iOS; if you hear
   nothing, check the volume and the switch.
-* **Load**: a WAV keeps its cue markers as splices; anything else the browser
-  can open (AIFF, MP3, M4A, CAF, FLAC) is decoded and used as a WAV. Up to 2.9
-  minutes, as on the Move.
-* **Pads**: thirty-two, in four rows of eight, with the Move's layout and
-  colours: Pitch (fourths between rows, the root lit), Splice and Drone
-  follow Pad Mode in the Play panel. Several fingers at once. *Hide* folds them
-  away.
-* **Input**: the microphone (or the input of an audio interface) for
-  recording and Sound on Sound. Use headphones: the speaker feeds the
-  microphone. On an iPhone the input switches the phone's audio to recording
-  mode while it is on.
-* **Save reel** gives you the WAV: *Save to Files* on an iPhone, a download on
-  a computer.
 * **Settings, patches and reels** stay in this browser (IndexedDB): reopen the
-  page and the last reel and sound come back. *More* exports all patches as one
-  JSON file and imports them, also into another browser. Patch files use the
-  same format as on the Move.
+  page and the last reel and sound come back. Patch files use the same format
+  as on the Move.
 * A MIDI controller plays it where the browser has Web MIDI (Chrome, Edge;
   not Safari).
 
@@ -392,12 +410,17 @@ worker jobs (loading, saving, trimming) run on a thread; here the worklet
 runs them between blocks (`heimat_wasm_poll`), so loading a long file can
 leave a short gap in the sound. `src/wasm/engine.js` and `processor.js` are
 the worklet; `src/web/standalone.{js,css,html}` stand in for the Move's
-remote connection and add the start, the pads, the files and the
-microphone. `scripts/gen_standalone.py` puts it all into `docs/play/index.html`.
+remote connection and add the start, the files, the storage and the
+microphone; `src/web/player.{js,css,html}` is the player. The player takes the
+parameter table, the pages and the readings from the Move's own UI: the
+parts of `src/ui.js` marked `@player-shared` are copied in, so a page or a
+label changed for the Move changes on the phone too.
+`scripts/gen_standalone.py` puts it all into `docs/play/index.html`.
 
 ## Beta
 
-Version 0.16.0 adds Heimat in the browser (`docs/play`), without a Move; on
+Version 0.16.1 gives Heimat in the browser a face made for the phone, the
+player; 0.16.0 added Heimat in the browser (`docs/play`), without a Move; on
 the Move nothing changes but a new `patch_rescan` command. Version 0.15.0
 followed the first beta of 0.14: the pages grouped by Track
 (Track 1 the genes, Track 2 the reel and setup, Track 3 recording, Track 4
@@ -533,10 +556,13 @@ CHANGELOG.md, as a pre-release while the version starts with 0.
   system in memory, playing, effects and routes, recording from the input,
   saving a reel and numbering the next, patches and settings written and read
   back by a new engine, 48 kHz, time per block), and `docs/play` in Chromium
-  with a fake microphone (`tests/play_test.mjs`: Start, loading, a held pad
-  sounding and its note, the editor driving the engine, saving and
-  downloading the reel, the input, patches out and in, everything back after
-  a reload, and an iPhone-sized screen). Needs clang with the `wasm32` target
+  with a fake microphone (`tests/play_test.mjs`: Start, loading from the
+  menu, a held pad sounding and its colour, knobs dragged and reset with a
+  double tap, the tabs and pages, an LFO held and routed with its percentage
+  on the reel, Play, Marker, Undo and TEMP, saving and downloading the reel,
+  the input, patches, Init, the full editor and back, everything back after
+  a reload, and the layout on an iPhone in Safari and full screen, an iPhone
+  SE, landscape and a computer). Needs clang with the `wasm32` target
   and `wasm-ld` (packages `clang` and `lld`); without them the engine is not
   rebuilt.
 * **Browser editor and manual** (Playwright with Chromium; skipped without
