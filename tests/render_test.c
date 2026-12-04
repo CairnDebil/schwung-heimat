@@ -837,7 +837,7 @@ int main(int argc, char **argv)
         for (int g = 0; g < 2; g++) {
             void *in = new_inst(); wait_blank(in);
             g_in_freq = 330; g_in_amp = 0.2;
-            setf(in, "sos", 0); setp(in, "rec_source", "Input"); setf(in, "in_gain", g ? 2 : 1);
+            setf(in, "sos", 0); setp(in, "rec_source", "Input"); setf(in, "in_gain_db", g ? 6.0206 : 0);
             setp(in, "rec_cur", "1"); blocks(in, 1.5, NULL); setp(in, "rec_stop", "1"); blocks(in, 0.1, NULL);
             double fr = ui_num(in, "fr");
             CHECK(fabs(fr - 1.5 * SR) < 1500, "gain %s: registrati %.0f frame in un reel vuoto (atteso ~66150)", g ? "+6 dB" : "0 dB", fr);
@@ -1769,7 +1769,7 @@ int main(int argc, char **argv)
         }
         if (f) fclose(f);
         CHECK(retired15 == 9 && kept == listed, "dalla 0.14.0: %d chiavi restano, 9 ritirate (testina Vari-Speed, Random, Follow)", listed);
-        /* the newest list names every key there is */
+        /* every key of 0.15.0 is still there, same type, no option lost */
         f = fopen("tests/fixtures/params_0.15.0.txt", "r");
         listed = kept = 0;
         while (f && fgets(line, sizeof line, f)) {
@@ -1784,7 +1784,23 @@ int main(int argc, char **argv)
             kept++;
         }
         if (f) fclose(f);
-        CHECK(listed == P_COUNT && kept == listed, "le %d chiavi della 0.15.0 sono tutte quelle che ci sono", listed);
+        CHECK(listed == P_COUNT - 1 && kept == listed, "le %d chiavi della 0.15.0 esistono tutte, stesso tipo", listed);
+        /* the newest list names every key there is */
+        f = fopen("tests/fixtures/params_0.17.0.txt", "r");
+        listed = kept = 0;
+        while (f && fgets(line, sizeof line, f)) {
+            char key[64], type[16]; int nopt = 0;
+            if (line[0] == '#' || sscanf(line, "%63s %15s %d", key, type, &nopt) != 3) continue;
+            listed++;
+            const int i = param_index(key);
+            if (i < 0) { printf("      manca la chiave %s\n", key); continue; }
+            const pdef_t *d = &g_params[i];
+            const char *t = d->type == T_FLOAT ? "float" : d->type == T_INT ? "int" : "enum";
+            if (strcmp(t, type) != 0 || (d->type == T_ENUM && d->nopts < nopt)) { printf("      %s cambiata\n", key); continue; }
+            kept++;
+        }
+        if (f) fclose(f);
+        CHECK(listed == P_COUNT && kept == listed, "le %d chiavi della 0.17.0 sono tutte quelle che ci sono", listed);
 
         static const char *const files[3] = { "tests/fixtures/state_0.5.0.json", "tests/fixtures/state_0.6.0.json", "tests/fixtures/state_0.7.0.json" };
         char *js = (char *)malloc(HM_STATE_MAX);
@@ -2235,6 +2251,56 @@ int main(int argc, char **argv)
         CHECK(ui_num(in, "fr") > fr + 0.3 * SR, "se il rilascio non arriva, dopo 1.5 s registra comunque");
         setp(in, "rec_stop", "1");
         g_in_amp = 0; api->destroy_instance(in);
+    }
+    /* --------------------------------------------------------------- 50 */
+    printf("\n50. Guadagno d'ingresso continuo, Normalize, tastiera\n");
+    {
+        #define REEL_PEAK(h_, lo_, hi_, out_) do { float p_ = 0; for (uint32_t i_ = (lo_); i_ < (hi_); i_++) { float a_ = fabsf((h_)->reel->l[i_]); if (a_ > p_) p_ = a_; } (out_) = p_; } while (0)
+        #define WAIT_TJ(in_, h_) do { blocks(in_, 0.01, NULL); for (int w_ = 0; w_ < 400 && (atomic_load(&(h_)->tj_state) || atomic_load(&(h_)->norm_req)); w_++) { blocks(in_, 0.003, NULL); struct timespec ts_ = { 0, 2000000 }; nanosleep(&ts_, NULL); } blocks(in_, 0.02, NULL); } while (0)
+        void *in = new_inst(); hm_t *h = H(in); wait_blank(in);
+        CHECK(fabsf(h->base[P_IN_GAIN_DB]) < 1e-6f && g_params[P_IN_GAIN_DB].type == T_FLOAT && g_params[P_IN_GAIN_DB].max >= 24.0f, "Input Gain: continuo, da 0 dB fino a +%.0f dB", g_params[P_IN_GAIN_DB].max);
+        g_in_freq = 220; g_in_amp = 0.02;                                  /* a quiet microphone */
+        setf(in, "sos", 0); setp(in, "rec_source", "Input"); setf(in, "in_gain_db", 13.7);
+        setp(in, "rec_new", "1"); blocks(in, 0.5, NULL); setp(in, "rec_stop", "1"); blocks(in, 0.05, NULL);
+        float pk; REEL_PEAK(h, 0, h->reel->frames, pk);
+        CHECK(fabsf(pk - 0.02f * powf(10.0f, 13.7f / 20.0f)) < 0.01f, "a +13.7 dB (non un passo fisso) un segnale di 0.02 arriva a %.3f", pk);
+        setf(in, "in_gain_db", 30); g_in_amp = 0.3;
+        setp(in, "rec_new", "1"); blocks(in, 0.5, NULL); setp(in, "rec_stop", "1"); blocks(in, 0.05, NULL);
+        REEL_PEAK(h, h->bounds[h->n_splices - 1], h->bounds[h->n_splices], pk);
+        CHECK(pk <= 1.0f && pk > 0.9f, "a +30 dB un segnale forte si arrotonda sotto 1 invece di tosare (picco %.3f)", pk);
+        setf(in, "in_gain_db", 0); g_in_amp = 0;
+
+        /* Normalize: the selected splice to -1 dBFS, Undo brings it back */
+        setp(in, "sel_splice", "0"); blocks(in, 0.02, NULL);
+        const uint32_t lo0 = h->bounds[0], hi0 = h->bounds[1];
+        float before; REEL_PEAK(h, lo0, hi0, before);
+        float other_before; REEL_PEAK(h, h->bounds[1], h->bounds[2], other_before);
+        setp(in, "normalize", "splice"); WAIT_TJ(in, h);
+        float after; REEL_PEAK(h, h->bounds[0], h->bounds[1], after);
+        float other_after; REEL_PEAK(h, h->bounds[1], h->bounds[2], other_after);
+        CHECK(fabsf(after - 0.8913f) < 0.01f && fabsf(other_after - other_before) < 1e-4f && h->n_splices == 2,
+              "Normalize splice: %.3f -> %.3f (-1 dBFS), l'altra splice intatta, i marker restano", before, after);
+        setp(in, "undo", "1"); WAIT_TJ(in, h);
+        REEL_PEAK(h, h->bounds[0], h->bounds[1], after);
+        CHECK(fabsf(after - before) < 1e-4f, "Undo: torna com'era (%.3f)", after);
+        setp(in, "normalize", "reel"); WAIT_TJ(in, h);
+        REEL_PEAK(h, 0, h->reel->frames, after);
+        CHECK(fabsf(after - 0.8913f) < 0.01f, "Normalize reel: tutta la bobina a -1 dBFS (%.3f)", after);
+
+        /* sessions from before 0.17: the four steps become dB */
+        setp(in, "state", "{\"in_gain\":3}"); blocks(in, 0.01, NULL);
+        CHECK(fabsf(h->base[P_IN_GAIN_DB] - 12.0f) < 0.05f, "una sessione vecchia con +12 dB a passi: in_gain_db %.2f", h->base[P_IN_GAIN_DB]);
+        setp(in, "state", "{\"in_gain\":3,\"in_gain_db\":20.5}"); blocks(in, 0.01, NULL);
+        CHECK(fabsf(h->base[P_IN_GAIN_DB] - 20.5f) < 1e-3f, "una sessione nuova tiene il suo valore continuo");
+
+        /* Pitch 4ths plays like Pitch for the engine (the layout is the pads') */
+        setp(in, "pad_mode", "Pitch 4ths"); setp(in, "play_latch", "0"); blocks(in, 0.05, NULL);
+        key_on(in, 60); blocks(in, 0.2, NULL);
+        CHECK((int)h->base[P_PAD_MODE] == 3 && h->spawn_on, "Pad Mode Pitch 4ths: una nota suona come in Pitch");
+        midi(in, 0x80, 60, 0);
+        #undef REEL_PEAK
+        #undef WAIT_TJ
+        api->destroy_instance(in);
     }
     snprintf(cmd, sizeof cmd, "rm -rf %s", g_dir); if (system(cmd)) { }
     printf("\n%s (%d controlli falliti)\n", g_fail ? "ESITO: FALLITO" : "ESITO: TUTTO OK", g_fail);

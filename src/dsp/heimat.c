@@ -119,11 +119,11 @@ enum {
     P_M4_ATK, P_M4_DCY, P_M4_MODE, P_M4_TRIG,
     P_REC_TRIM,
     P_IN_GATE,
-    P_FILTER, P_MOD_RESTART,
+    P_FILTER, P_MOD_RESTART, P_IN_GAIN_DB,
     P_COUNT
 };
 
-enum { PAD_PITCH, PAD_SPLICE, PAD_DRONE };
+enum { PAD_PITCH, PAD_SPLICE, PAD_DRONE, PAD_FOURTHS };   /* Pitch is a piano on the pads, Pitch 4ths the rows a fourth apart: the same to the engine */
 enum { PLAY_CLASSIC, PLAY_MOMENTARY, PLAY_TRIGLOOP };
 enum { CLK_OFF, CLK_INTERNAL, CLK_HOST, CLK_MIDI };
 enum { CM_AUTO, CM_SHIFT, CM_STRETCH };
@@ -139,7 +139,7 @@ typedef struct {
     int nopts;
 } pdef_t;
 
-static const char *const OPT_PAD[]   = { "Pitch", "Splice", "Drone" };
+static const char *const OPT_PAD[]   = { "Pitch", "Splice", "Drone", "Pitch 4ths" };
 static const char *const OPT_PLAY[]  = { "Classic", "Momentary", "Trigger Loop" };
 static const char *const OPT_SSRC[]  = { "Markers", "Divide" };
 static const char *const OPT_ORG[]   = { "End of Gene", "Immediate" };
@@ -177,7 +177,7 @@ static const pdef_t g_params[P_COUNT] = {
     [P_VSPEED]    = PF("vari_speed",       "Vari-Speed",         "Speed", -1.0f, 1.0f, 0.5f, 0.005f),
     [P_ORGANIZE]  = PF("organize",         "Organize",           "Org",   0.0f, 1.0f, 0.0f, 0.0025f),
     [P_VOLUME]    = PF("volume",           "Volume",             "Vol",   0.0f, 1.0f, 0.8f, 0.01f),
-    [P_PAD_MODE]  = PE("pad_mode",         "Pad Mode",           "Pads",  OPT_PAD, 3, PAD_PITCH),
+    [P_PAD_MODE]  = PE("pad_mode",         "Pad Mode",           "Pads",  OPT_PAD, 4, PAD_PITCH),
     [P_PLAY_MODE] = PE("play_mode",        "Play Gate",          "Play",  OPT_PLAY, 3, PLAY_MOMENTARY),
     [P_RELEASE]   = PF("release_ms",       "Release (ms)",       "Rel",   1.0f, 2000.0f, 15.0f, 1.0f),
     [P_ROOT]      = PI("root_note",        "Root Note",          "Root",  0, 127, 60),
@@ -192,7 +192,7 @@ static const pdef_t g_params[P_COUNT] = {
     [P_MCR2]      = PF("mcr2",             "Morph Chord 3rd",    "Chrd3", -16.0f, 16.0f, 3.0f, 0.01f),
     [P_MCR3]      = PF("mcr3",             "Morph Chord 4th",    "Chrd4", -16.0f, 16.0f, 4.0f, 0.01f),
     [P_SOS]       = PF("sos",              "Sound On Sound",     "SOS",   0.0f, 1.0f, 1.0f, 0.01f),
-    [P_IN_GAIN]   = PE("in_gain",          "Input Gain",         "InGain", OPT_GAIN, 4, 1),
+    [P_IN_GAIN]   = PE("in_gain",          "Input Gain (old steps)", "InGain", OPT_GAIN, 4, 1),
     [P_REC_SRC]   = PE("rec_source",       "Record Source",      "RecSrc", OPT_RSRC, 2, 0),
     [P_REC_SYNC]  = PE("rec_sync",         "Record Sync",        "RecSyn", OPT_ONOFF, 2, 0),
     [P_CLOCK_SRC] = PE("clock_source",     "Clock Source",       "Clock", OPT_CSRC, 4, CLK_OFF),
@@ -253,6 +253,9 @@ static const pdef_t g_params[P_COUNT] = {
     [P_IN_GATE]   = PE("in_gate",          "Input Gate",         "Gate",  OPT_GATE, 5, 2),
     [P_FILTER]    = PF("filter",           "Filter",             "Filt",  -1.0f, 1.0f, 0.0f, 0.005f),
     [P_MOD_RESTART]= PE("mod_restart",     "Restart Mods On Clock", "MRst", OPT_ONOFF, 2, 0),
+    /* 0.17: the input gain without steps, -12 to +36 dB (in_gain, the four
+       steps of before, is still read from older sessions and then left alone) */
+    [P_IN_GAIN_DB] = PF("in_gain_db",      "Input Gain dB",      "Gain", -12.0f, 36.0f, 0.0f, 0.5f),
 };
 
 static const float k_gate_db[5] = { 0.0f, -70.0f, -60.0f, -50.0f, -40.0f };
@@ -440,7 +443,8 @@ typedef struct {
     atomic_int trim_req, undo_reel_req;
     atomic_int tj_state;                   /* 0 idle, 1 job for the worker, 2 building */
     int tj_stale;                          /* another reel arrived meanwhile: drop the result */
-    struct { reel_t *src; uint32_t lo, a, b, hi; int n_mk; uint32_t mk[HM_MAX_MARKERS]; int sel; } tj;
+    struct { reel_t *src; uint32_t lo, a, b, hi; int n_mk; uint32_t mk[HM_MAX_MARKERS]; int sel; int kind; } tj;   /* kind 0 trim, 1 normalize lo..hi */
+    atomic_int norm_req;                   /* 1 the selected splice, 2 the whole reel */
     _Atomic(reel_t *) trim_out;            /* worker -> audio */
     double rec_fpos;                       /* Vari-Speed overdub head, within the splice */
     atomic_int saving;
@@ -1012,6 +1016,42 @@ static void retire_free_all(hm_t *h)
  * the cut move back, short fades where the sound was cut. Runs on the worker;
  * the source reel is not written while a job is pending (no recording, no
  * edits that touch audio). */
+/* Normalize: lo..hi brought to a peak of -1 dBFS, the gain ramped in and out
+ * over 5 ms at the edges so the splice joins its neighbours without a step.
+ * NULL when there is nothing to raise (silence, or already at the top). */
+static reel_t *build_normalized(hm_t *h)
+{
+    const reel_t *o = h->tj.src;
+    const uint32_t lo = h->tj.lo, hi = h->tj.hi;
+    float pk = 0.0f;
+    for (uint32_t i = lo; i < hi; i++) {
+        const float a = fabsf(o->l[i]), b = fabsf(o->r[i]);
+        if (a > pk) pk = a;
+        if (b > pk) pk = b;
+    }
+    if (pk < 1e-5f) return NULL;
+    const float g = 0.8913f / pk;                          /* -1 dBFS */
+    if (fabsf(g - 1.0f) < 0.01f) return NULL;
+    reel_t *r = alloc_reel(o->cap);
+    if (!r) return NULL;
+    memcpy(r->l, o->l, sizeof(float) * o->frames); memcpy(r->r, o->r, sizeof(float) * o->frames);
+    r->frames = o->frames;
+    uint32_t nf = (uint32_t)(0.005f * h->sr);
+    if (nf > (hi - lo) / 4) nf = (hi - lo) / 4;
+    for (uint32_t i = lo; i < hi; i++) {
+        float k = g;
+        const uint32_t fromlo = i - lo, tohi = hi - 1 - i;
+        if (lo > 0 && fromlo < nf) k = 1.0f + (g - 1.0f) * (float)fromlo / (float)nf;
+        if (hi < o->frames && tohi < nf) k = 1.0f + (g - 1.0f) * (float)tohi / (float)nf;
+        r->l[i] *= k; r->r[i] *= k;
+    }
+    r->n_markers = 0;
+    for (int i = 0; i < h->tj.n_mk && r->n_markers < HM_MAX_MARKERS; i++) r->markers[r->n_markers++] = h->tj.mk[i];
+    r->truncated = o->truncated; r->resampled = o->resampled;
+    reel_all_peaks(r);
+    return r;
+}
+
 static reel_t *build_trimmed(hm_t *h)
 {
     const reel_t *o = h->tj.src;
@@ -1090,7 +1130,7 @@ static int worker_step(hm_t *h, worker_ctx_t *w)
     }
     if (atomic_load_explicit(&h->tj_state, memory_order_acquire) == 1) {
         atomic_store(&h->tj_state, 2);
-        reel_t *r = build_trimmed(h);
+        reel_t *r = h->tj.kind ? build_normalized(h) : build_trimmed(h);
         if (r) atomic_store_explicit(&h->trim_out, r, memory_order_release);
         else atomic_store(&h->tj_state, 0);
         return 1;
@@ -1789,7 +1829,8 @@ static void gate_close(hm_t *h)
 
 static void note_on(hm_t *h, int note)
 {
-    const int pad = (int)h->p[P_PAD_MODE];
+    int pad = (int)h->p[P_PAD_MODE];
+    if (pad == PAD_FOURTHS) pad = PAD_PITCH;
     const int from_silent = (h->n_notes == 0);
     h->m_trig |= 1;                                    /* modulators that listen to the pads */
     note_stack_remove(h, note);
@@ -1829,7 +1870,7 @@ static void all_notes_off(hm_t *h)
 static int param_is_global(int i)
 {
     switch (i) {
-    case P_SPLICE_SRC: case P_DIVIDE: case P_SPLICE_BASE: case P_SOS: case P_IN_GAIN: case P_REC_SRC: case P_REC_SYNC:
+    case P_SPLICE_SRC: case P_DIVIDE: case P_SPLICE_BASE: case P_SOS: case P_IN_GAIN: case P_IN_GAIN_DB: case P_REC_SRC: case P_REC_SYNC:
     case P_CLOCK_SRC: case P_BPM: case P_MUTE: case P_SAVE48: case P_FX_REC: case P_REC_LEN: case P_REC_AFTER:
     case P_REC_TRIM: case P_IN_GATE: case P_HD_FREEZE: case P_VOLUME:
         return 1;
@@ -2035,6 +2076,8 @@ static void apply_state_json(hm_t *h, const char *val)
         if (json_num(val, g_params[i].key, &f) == 0) set_param_value(h, i, f);
         else if (full) set_param_value(h, i, g_params[i].def);
     }
+    if (!patch && json_num(val, "in_gain_db", &f) != 0 && json_num(val, "in_gain", &f) == 0)    /* a session from before 0.17 */
+        set_param_value(h, P_IN_GAIN_DB, 20.0f * log10f(k_in_gain[clampi((int)f, 0, 3)]));
     char routes[HM_MAX_ROUTES * 72];
     if (json_str(val, "mod_routes2", routes, sizeof routes) == 0) mod_routes_parse(h, routes, 0);
     else if (json_str(val, "mod_routes", routes, sizeof routes) == 0) mod_routes_parse(h, routes, 1);
@@ -2050,6 +2093,16 @@ static void apply_state_json(hm_t *h, const char *val)
  * the master volume. Every effect is neutral at its default (EQ flat, both mix
  * controls at 0) and costs nothing then: the EQ is bypassed at 0 dB and the
  * delay and reverb stop processing once their mix has faded to 0. */
+
+/* the input after its gain: untouched up to -6 dBFS, then bent gently so a
+ * loud voice at +24 dB rounds off instead of clipping hard; never above 1 */
+static inline float in_soft(float x)
+{
+    const float a = fabsf(x);
+    if (a <= 0.5f) return x;
+    const float y = 0.5f + 0.5f * tanhf((a - 0.5f) * 2.0f);
+    return x < 0.0f ? -y : y;
+}
 
 static void bq_shelf(biquad_t *q, float sr, float f, float db, int high)
 {
@@ -2657,11 +2710,27 @@ static void hm_render(hm_t *h, int16_t *out, int frames)
                 h->tj.n_mk = 0;
                 for (int i = 1; i < h->n_splices; i++) h->tj.mk[h->tj.n_mk++] = h->bounds[i];   /* Divide becomes markers */
                 h->tj.sel = h->trim_sp;
+                h->tj.kind = 0;
                 h->tj_stale = 0;
                 atomic_store_explicit(&h->tj_state, 1, memory_order_release);
             }
         }
         h->trim_on = 0;
+    }
+    {                                                          /* normalize: the same road as a trim */
+        const int nr = atomic_exchange(&h->norm_req, 0);
+        if (nr && h->reel && h->reel->frames > 0 && !h->rec_mode && !h->rec_armed && atomic_load(&h->tj_state) == 0 && h->n_splices > 0) {
+            const int sp = clampi(h->sel_splice, 0, h->n_splices - 1);
+            h->tj.src = h->reel;
+            h->tj.lo = nr == 2 ? 0 : h->bounds[sp];
+            h->tj.hi = nr == 2 ? h->reel->frames : h->bounds[sp + 1];
+            h->tj.a = h->tj.lo; h->tj.b = h->tj.hi;
+            h->tj.n_mk = 0;
+            for (int i = 1; i < h->n_splices; i++) h->tj.mk[h->tj.n_mk++] = h->bounds[i];
+            h->tj.sel = sp; h->tj.kind = 1;
+            h->tj_stale = 0;
+            if (h->tj.hi > h->tj.lo + 64) atomic_store_explicit(&h->tj_state, 1, memory_order_release);
+        }
     }
     {
         reel_t *tr = atomic_exchange_explicit(&h->trim_out, NULL, memory_order_acquire);
@@ -2796,7 +2865,7 @@ static void hm_render(hm_t *h, int16_t *out, int frames)
     const float play_gain = 1.0f / sqrtf(neff > 1.0f ? neff : 1.0f);
     const float master = P[P_MUTE] > 0.5f ? 0.0f : P[P_VOLUME];
     const float sos = P[P_SOS];
-    const float ing = k_in_gain[clampi((int)P[P_IN_GAIN], 0, 3)];
+    const float ing = powf(10.0f, clampf(P[P_IN_GAIN_DB], -12.0f, 36.0f) / 20.0f);
     /* Input Gate: below the threshold the input fades, reaching -40 dB 6 dB
        under it, after a short hold, so the hiss of the microphone or of a quiet line does not
        ring on in the reverb and the heads; it opens again in half a millisecond */
@@ -2874,8 +2943,8 @@ static void hm_render(hm_t *h, int16_t *out, int frames)
 
         float il = 0.0f, ir = 0.0f;
         if (in16) {
-            il = (float)in16[2 * n] * (1.0f / 32768.0f) * ing;
-            ir = (float)in16[2 * n + 1] * (1.0f / 32768.0f) * ing;
+            il = in_soft((float)in16[2 * n] * (1.0f / 32768.0f) * ing);
+            ir = in_soft((float)in16[2 * n + 1] * (1.0f / 32768.0f) * ing);
             float a = fabsf(il) > fabsf(ir) ? fabsf(il) : fabsf(ir);
             if (a > in_pk) in_pk = a;
             if (gate_i) {
@@ -3122,6 +3191,7 @@ static void v2_set_param(void *instance, const char *key, const char *val)
         return;
     }
     if (strcmp(key, "trim_cancel") == 0) { h->trim_on = 0; return; }
+    if (strcmp(key, "normalize") == 0)   { atomic_store(&h->norm_req, strcmp(val, "reel") == 0 ? 2 : 1); return; }   /* "splice" or "reel" */
     if (strcmp(key, "trim_apply") == 0)  { atomic_store(&h->trim_req, 1); return; }
     if (strcmp(key, "mod_set") == 0) {                                      /* "source key amount" */
         int src; char k[64]; float amt;

@@ -70,14 +70,15 @@ const PD = {
     organize:    { t: 'f', min: 0, max: 1, lab: 'ORG', name: 'Organize' },
     volume:      { t: 'f', min: 0, max: 1, lab: 'VOL', name: 'Volume' },
     sos:         { t: 'f', min: 0, max: 1, lab: 'SOS', name: 'Sound On Sound' },
-    in_gain:     { t: 'e', opts: ['-3dB', '0dB', '+6dB', '+12dB'], lab: 'GAIN', name: 'Input Gain' },
+    in_gain:     { t: 'e', opts: ['-3dB', '0dB', '+6dB', '+12dB'], lab: 'GAIN', name: 'Input Gain (old steps)' },
+    in_gain_db:  { t: 'f', min: -12, max: 36, lab: 'GAIN', name: 'Input Gain' },
     rec_source:  { t: 'e', opts: ['MIX', 'INPUT'], lab: 'SRC', name: 'Record Source' },
     rec_sync:    { t: 'e', opts: ['OFF', 'ON'], lab: 'SYNC', name: 'Record Sync' },
     clock_source:{ t: 'e', opts: ['OFF', 'INTERNAL', 'MOVE', 'MIDI'], lab: 'CLK', name: 'Clock' },
     clock_div:   { t: 'e', opts: ['1/16', '1/8', '1/4', '1/2', '1 BAR'], lab: 'DIV', name: 'Clock Division' },
     bpm:         { t: 'i', min: 20, max: 300, lab: 'BPM', name: 'Internal BPM' },
     clock_mode:  { t: 'e', opts: ['AUTO', 'GENE SHIFT', 'TIME STRETCH'], lab: 'ACT', name: 'Clock Action' },
-    pad_mode:    { t: 'e', opts: ['PITCH', 'SPLICE', 'DRONE'], lab: 'PADS', name: 'Pad Mode' },
+    pad_mode:    { t: 'e', opts: ['PITCH', 'SPLICE', 'DRONE', '4THS'], lab: 'PADS', name: 'Pad Mode' },
     play_mode:   { t: 'e', opts: ['CLASSIC', 'MOMENTARY', 'TRIG LOOP'], lab: 'PLAY', name: 'Play Gate' },
     root_note:   { t: 'i', min: 0, max: 127, lab: 'ROOT', name: 'Root Note' },
     octave_transpose: { t: 'i', min: -3, max: 3, lab: 'OCT', name: 'Octave' },
@@ -147,7 +148,7 @@ const PD = {
     mod_env_trigger: { t: 'e', opts: ['PADS', 'CLOCK', 'BOTH'], lab: 'TRIG', name: 'Envelope Trigger' },
 };
 const DEFAULTS = {
-    gene_size: 0, slide: 0, morph: 0.18, vari_speed: 0.5, organize: 0, volume: 0.8, sos: 1, in_gain: 1, rec_source: 0,
+    gene_size: 0, slide: 0, morph: 0.18, vari_speed: 0.5, organize: 0, volume: 0.8, sos: 1, in_gain: 1, in_gain_db: 0, rec_source: 0,
     rec_sync: 0, clock_source: 0, clock_div: 2, bpm: 120, clock_mode: 0, pad_mode: 0, play_mode: 1, root_note: 60,
     octave_transpose: 0, gene_window: 0, scatter: 0, spread: 0, width: 0, threshold: 0.5, thr_mode: 0, splice_base: 36, organize_mode: 0, bend_range: 2, release_ms: 15, splice_source: 0, divide: 8,
     mcr1: 2, mcr2: 3, mcr3: 4, save_48k: 0, mute: 0,
@@ -162,10 +163,24 @@ const DEFAULTS = {
 };
 
 /* the eight cells of each page = the eight encoders */
+/* Pitch: a piano on the pads, two octaves of two rows each. The lower row of
+ * a pair holds the white keys, C to the next C; the row above, the black keys
+ * between them (the other pads of that row are silent). The bottom left pad is
+ * the C of the Root Note's octave. Pitch 4ths: the rows a fourth apart. */
+const PIANO_WHITE = [0, 2, 4, 5, 7, 9, 11, 12];
+const PIANO_BLACK = [-1, 1, 3, -1, 6, 8, 10, -1];
+function pianoKey(i, root) {
+    const row = Math.floor(i / 8), col = i % 8;
+    const off = row % 2 ? PIANO_BLACK[col] : PIANO_WHITE[col];
+    if (off < 0) return null;
+    return { note: root - (((root % 12) + 12) % 12) + 12 * (row >> 1) + off, black: row % 2 === 1 };
+}
+function fourthsNote(i, root) { return root + (Math.floor(i / 8) - 1) * 5 + (i % 8); }
+
 const PAGES = {
     play:  ['gene_size', 'slide', 'morph', 'vari_speed', 'organize', 'filter', 'volume', 'clock_div'],
     reel:  ['@splice', '@start', '@end', '@zoom', '@sens', '@divide', 'gene_size', 'slide'],
-    rec:   ['sos', 'in_gain', 'rec_source', 'rec_sync', 'clock_source', 'bpm', 'clock_div', 'clock_mode'],
+    rec:   ['sos', 'in_gain_db', 'rec_source', 'rec_sync', 'clock_source', 'bpm', 'clock_div', 'clock_mode'],
     mod: [
         ['mod_wave_shape', 'mod_wave_rate', 'mod_wave_sync', 'mod_wave_retrig', 'mod_lfo2_shape', 'mod_lfo2_rate', 'mod_lfo2_sync', 'mod_lfo2_retrig'],
         ['mod_env_attack', 'mod_env_decay', 'mod_env_mode', 'mod_env_trigger', 'mod_restart', null, null, null],
@@ -438,6 +453,7 @@ function fmtParam(key) {
     if (d.t === 'i') return String(v | 0);
     if (key === 'vari_speed') return (v >= 0 ? '+' : '') + v.toFixed(2);
     if (key === 'release_ms') return (v | 0) + 'ms';
+    if (key === 'in_gain_db') { const d = Math.round(v * 2) / 2; return (d > 0 ? '+' : '') + (d % 1 ? d.toFixed(1) : d) + 'dB'; }
     if (key === 'filter') {
         const ax = Math.abs(v);
         if (ax < 0.004) return 'OPEN';
@@ -844,6 +860,7 @@ function drawMicro2() {
 /* ------------------------------------------------------------- FX pages */
 
 /* approximate response of the three EQ bands in dB, for the picture only */
+/* @player-shared begin: the EQ curve (needs P) */
 function eqDb(f) {
     const lo = P.eq_low / (1 + Math.pow(f / 180, 2));
     const o = Math.log2(f / Math.max(20, P.eq_freq));
@@ -851,6 +868,7 @@ function eqDb(f) {
     const hi = P.eq_high / (1 + Math.pow(5000 / f, 2));
     return lo + mid + hi;
 }
+/* @player-shared end */
 function drawEq() {
     /* EQ curve, 30 Hz - 16 kHz on a log axis, +-15 dB; the levels of the effects beside it */
     const x0 = 0, x1 = 62, yc = 25, ky = 12 / 15;
@@ -916,6 +934,7 @@ function drawReverb2() {
 }
 
 /* ----------------------------------------------------------- HEADS pages */
+/* @player-shared begin: where the heads read (needs P) */
 const HD_BEATS = [8, 4, 3, 2, 1.5, 1, 0.75, 0.5, 1 / 3, 0.25, 1 / 6, 0.125, 0.0625, 0.03125];
 /* where each head reads, as in the DSP: [{ t (s), rev, c }] */
 function headTimes() {
@@ -929,6 +948,7 @@ function headTimes() {
     }
     return out;
 }
+/* @player-shared end */
 function drawHeads() {
     /* the tape, left over right: a tick where each head reads; backwards heads as arrows */
     const hs = headTimes(), span = Math.max(...hs.map((x) => x.t)) * 1.12;
@@ -979,9 +999,9 @@ function drawSetup() {
 }
 
 const MENU = ['Load WAV...', 'New empty reel', 'Save reel', 'Save patch...', 'Load patch...', 'Init patch', 'Auto-splice',
-    'Clear all markers', 'Undo', 'Clear heads', 'Trim splice...', 'About / DSP load'];
-const M_SAVE_PATCH = 3, M_LOAD_PATCH = 4, M_INIT = 5, M_ABOUT = 11;
-const VERSION = '0.16.1';
+    'Clear all markers', 'Undo', 'Clear heads', 'Trim splice...', 'Normalize splice', 'Normalize reel', 'About / DSP load'];
+const M_SAVE_PATCH = 3, M_LOAD_PATCH = 4, M_INIT = 5, M_NORM_SPLICE = 11, M_NORM_REEL = 12, M_ABOUT = 13;
+const VERSION = '0.17.0';
 
 /* Patches: the sound (every control but the reel, recording and clock
  * settings) in sixteen slots. Slot 0 is what played before the last Init. */
@@ -1106,9 +1126,12 @@ function draw() {
 const ledWant = new Map(), ledSent = new Map();
 function want(kind, id, color) { ledWant.set(kind + id, { kind, id, color }); }
 
+/* the note of pad i in Pitch (a piano) or Pitch 4ths; -1: a silent pad */
 function padNoteFor(i) {
-    const row = Math.floor(i / 8), colm = i % 8;
-    return (P.root_note | 0) + (row - 1) * 5 + colm;
+    const root = P.root_note | 0;
+    if ((P.pad_mode | 0) === 3) return fourthsNote(i, root);
+    const k = pianoKey(i, root);
+    return k ? k.note : -1;
 }
 function buildLeds() {
     ledWant.clear();
@@ -1123,10 +1146,14 @@ function buildLeds() {
             const idx = bank * PAD_N + i;
             c = idx < ns ? (idx === sel ? COL.white : spliceCol(idx)) : COL.off;
         } else if ((P.pad_mode | 0) === 0) {
+            const k = pianoKey(i, P.root_note | 0);              /* white keys light, black keys dark, gaps off */
+            c = k ? (k.black ? COL.dim : COL.white) : COL.off;
+            if (k && heldPads.has(i)) c = COL.lime;
+        } else if ((P.pad_mode | 0) === 3) {
             const n = padNoteFor(i), r = ((n - (P.root_note | 0)) % 12 + 12) % 12;
             c = r === 0 ? COL.green : (r === 7 ? COL.azure : COL.dim);
         } else c = COL.dim;
-        if (heldPads.has(i)) c = COL.white;
+        if (heldPads.has(i) && c !== COL.lime && c !== COL.off) c = COL.white;
         want('n', PAD0 + i, c);
     }
     /* steps = splice windows */
@@ -1356,10 +1383,12 @@ function runMenu(i) {
     else if (i === 8) { setParam('undo', 1); say('UNDO'); }
     else if (i === 9) { setParam('hd_clear', 1); say('HEADS CLEARED'); }
     else if (i === 10) openTrim();
+    else if (i === M_NORM_SPLICE) { setParam('normalize', 'splice'); say('SPLICE TO -1 DB'); }   /* louder, up to the top; Undo brings it back */
+    else if (i === M_NORM_REEL) { setParam('normalize', 'reel'); say('REEL TO -1 DB'); }
     else if (i === M_ABOUT) overlay = 'about';
 }
 /* the controls a patch leaves alone, as in the DSP (param_is_global) */
-const GLOBAL_KEYS = new Set(['splice_source', 'divide', 'splice_base', 'sos', 'in_gain', 'rec_source', 'rec_sync', 'clock_source',
+const GLOBAL_KEYS = new Set(['splice_source', 'divide', 'splice_base', 'sos', 'in_gain', 'in_gain_db', 'rec_source', 'rec_sync', 'clock_source',
     'bpm', 'mute', 'save_48k', 'fx_rec', 'rec_length', 'rec_after', 'rec_trim', 'in_gate', 'hd_freeze', 'volume']);
 
 /* a virtual cell: knobs that are not plain DSP parameters */
@@ -1571,7 +1600,7 @@ function padDown(i) {
     const pm = P.pad_mode | 0;
     let note;
     if (pm === 1) note = (P.splice_base !== undefined ? P.splice_base : 36) + Math.floor((S.sel | 0) / PAD_N) * PAD_N + i;
-    else if (pm === 0) note = padNoteFor(i);
+    else if (pm === 0 || pm === 3) { note = padNoteFor(i); if (note < 0) return; }
     else note = 36 + i;
     pads.set(i, note);
     sendMidi(0x90, Math.max(0, Math.min(127, note)), 100);

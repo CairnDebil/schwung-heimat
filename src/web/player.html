@@ -3,7 +3,11 @@
      Track buttons, eight knobs for the encoders, the modifiers and transport,
      thirty-two pads. Inserted by scripts/gen_standalone.py; see player.js. -->
 <div class="pl" id="pl" aria-label="Heimat">
-  <div class="pl-top">
+  <div class="pl-top" id="plTop">
+    <div class="pl-read" id="plRead" hidden>
+      <div class="pl-read-l"><span id="plReadT"></span><span id="plReadH"></span></div>
+      <span class="pl-read-v" id="plReadV"></span>
+    </div>
     <span class="pl-mark">HEIMAT</span>
     <span class="pl-spl" id="plSpl">S--/--</span>
     <span class="pl-fill"></span>
@@ -15,17 +19,19 @@
   </div>
 
   <div class="pl-reel" id="plReel">
-    <canvas id="plWave" aria-label="The reel: tap a splice to select it"></canvas>
-    <div class="pl-read" id="plRead" hidden>
-      <div class="pl-read-l"><span id="plReadT"></span><span id="plReadH"></span></div>
-      <span class="pl-read-v" id="plReadV"></span>
-    </div>
+    <canvas id="plWave" aria-label="The reel: tap a splice to select it; on TRIM, drag the handles; on FX, the effect"></canvas>
   </div>
 
   <div class="pl-tabs" id="plTabs" role="tablist" aria-label="Pages"></div>
   <div class="pl-subs" id="plSubs"></div>
 
-  <div class="pl-knobs" id="plKnobs"></div>
+  <div class="pl-kwrap">
+    <div class="pl-knobs" id="plKnobs"></div>
+    <div class="pl-trimbar" id="plTrimBar" hidden>
+      <button type="button" class="pl-tb" id="plTrimCancel">Cancel</button>
+      <button type="button" class="pl-tb pl-cut" id="plTrimCut">Cut</button>
+    </div>
+  </div>
 
   <div class="pl-bar" id="plBar">
     <button type="button" class="pl-b" id="plShift" aria-pressed="false">SHIFT</button>
@@ -65,6 +71,8 @@
           <button type="button" class="pl-mi" id="plMic" aria-pressed="false">Input: off</button>
           <button type="button" class="pl-mi" id="plSave">Save the reel</button>
           <button type="button" class="pl-mi" id="plAuto">Auto-splice</button>
+          <button type="button" class="pl-mi" id="plNormS">Normalize splice</button>
+          <button type="button" class="pl-mi" id="plNormR">Normalize reel</button>
           <button type="button" class="pl-mi" id="plNew">New empty reel</button>
           <button type="button" class="pl-mi" id="plClear">Clear markers</button>
         </div>

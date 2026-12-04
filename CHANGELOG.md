@@ -5,6 +5,40 @@ version (1.1, 1.2) adds features without breaking saved sessions or patches,
 and a patch version (1.0.1) only fixes things. Before 1.0 every version is a
 development or beta release.
 
+## [0.17.0] — piano, gain, Normalize, the effects in view
+
+From the beta of 0.16.1. The Scenes move to 0.18.
+
+### Added
+- **Pitch is a piano** on the pads, on the Move and in the player: two
+  octaves, each a pair of rows, the white keys C to C in the lower row (lit
+  light), the black keys between them in the row above (lit dark), the other
+  pads off and silent. The bottom left pad is the C of the Root Note's octave;
+  Up/Down (or − and + in the player) move the octave. The layout of before,
+  rows a fourth apart, is the new Pad Mode option *Pitch 4ths* (`pad_mode` 3).
+- **Input Gain without steps**: `in_gain_db`, -12 to +36 dB, on the REC page
+  and in the editor. The input is rounded off gently above -6 dBFS
+  (`in_soft`), so +24 dB on a quiet microphone does not clip hard. Sessions
+  from before 0.17 bring their step (`in_gain`, kept for them) as dB.
+- **Normalize** (Menu on the Move, the player's menu, the editor's Splices
+  panel): the selected splice or the whole reel raised to a peak of -1 dBFS,
+  the gain eased over 5 ms at the splice's edges, in the worker like a trim;
+  Undo brings it back. Engine: `normalize` `splice` or `reel`.
+- Player: **TRIM** (REEL tab, second page): the selected splice close up with
+  two handles to drag, knobs IN, OUT and ZOOM, *Cancel* and *Cut*; close
+  views ask the engine for their own peaks (`view`, `view_peaks`).
+- Player: **the effects in the reel's place** on the FX pages: the EQ curve
+  with its bands and frequencies, the heads on the tape with their echoes
+  (reversed heads in magenta), the reverb's pre-delay, space and tail.
+
+### Changed
+- Player: a touched knob's name and value show in the top bar, no longer over
+  the reel, so the waveform stays in view while you change things.
+- Player: the colours of the bar buttons (LFOs magenta, Play green, Record
+  magenta) now show as meant.
+- The parameter table grows by one key (`in_gain_db`, now 83); `pad_mode`
+  gains its fourth option (`tests/fixtures/params_0.17.0.txt`).
+
 ## [0.16.1] — the player
 
 The first try of 0.16.0 on an iPhone: the editor with pads under it was hard

@@ -147,8 +147,13 @@ it installs over Heimat Solo and keeps your settings and reels.
   Heimat before recording anything (with Sound on Sound below the top).
 * **Recording**: *into a new splice* at the end of the reel, or *over the
   current splice* (time-lag accumulation: the write point wraps round the splice).
-  The source is the Sound-on-Sound mix of input and playback, or the input only,
-  with four input gain steps.
+  The source is the Sound-on-Sound mix of input and playback, or the input only.
+  *Input Gain* (REC page) runs from -12 to +36 dB without steps (new in 0.17;
+  sessions from before keep their step as dB). A loud input is rounded off
+  gently above -6 dBFS instead of clipping.
+* **Normalize** (new in 0.17, Menu): *Normalize splice* raises the selected
+  splice, *Normalize reel* the whole reel, to a peak of -1 dBFS (the gain
+  eases in and out over 5 ms at the splice's edges); Undo brings it back.
 * **Looper tape** (new in 0.10, LOOP page): *Record Length* stops a new-splice
   recording by itself after 1, 2, 4, 8 or 16 bars at Heimat's tempo (Free:
   when you stop it). *After Recording*: *Play* the new splice, or *Overdub* —
@@ -156,7 +161,8 @@ it installs over Heimat Solo and keeps your settings and reels.
   also holds when you stop a free-length recording yourself). The overdub head
   writes at the speed of time, independent of playback (the Vari-Speed head
   of 0.10–0.14 was removed in 0.15).
-* **Trimming** (new in 0.12): *Trim splice* (Menu, or Shift + Capture) keeps
+* **Trimming** (new in 0.12; in the browser player too since 0.17, with
+  handles to drag): *Trim splice* (Menu, or Shift + Capture) keeps
   only part of the selected splice: knob 1 moves the start, knob 2 the end,
   knob 3 zooms on the last point moved, the jog nudges it. While you trim, the
   genes play only what will stay. Jog click or Capture cuts (with a short fade
@@ -232,12 +238,12 @@ and the left / right arrows light as reverse / forward windows.
 | **Undo** | Tap: undo the last marker edit, new-splice recording or trim. Hold: TEMP |
 | **Copy** | Auto-splice on transients (sensitivity on the REEL page) |
 | **Steps 1–16** | Select a splice (banks of 16 follow the selection) |
-| **Pads** | Follow Pad Mode (Pitch / Splice / Drone). On the REEL page a pad plays its splice while held |
+| **Pads** | Follow Pad Mode. *Pitch* (new in 0.17) is a piano of two octaves: in each pair of rows the lower row holds the white keys from C to C (lit light), the row above the black keys between them (lit dark), the other pads off; the bottom left pad is the C of the Root Note's octave. *Pitch 4ths* is the layout of before, rows a fourth apart. *Splice* and *Drone* as before. On the REEL page a pad plays its splice while held |
 | **Left / Right** | Previous / next splice. **Up / Down**: octave (Pitch) or splice bank |
 | **Play** | Play gate on / off |
 | **Loop** | Clock on / off. **Shift + Loop** cycles the source: Internal, Move, MIDI |
 | **Mute** | Mute the output |
-| **Menu** | Load WAV · New empty reel · Save reel · Save patch · Load patch · Init patch (click twice) · Auto-splice · Clear all markers · Undo · Clear heads · Trim splice · About / DSP load (version, Heimat's share of each audio block, blocks over time) |
+| **Menu** | Load WAV · New empty reel · Save reel · Save patch · Load patch · Init patch (click twice) · Auto-splice · Clear all markers · Undo · Clear heads · Trim splice · Normalize splice · Normalize reel · About / DSP load (version, Heimat's share of each audio block, blocks over time) |
 | **Shift + Back** | Leave Heimat |
 
 REEL page knobs: **SPLC** (splice), **STRT / END** (move the markers around the
@@ -362,7 +368,15 @@ hand, in portrait or landscape:
 
 * **The reel** stays in view at the top: splices, markers, the genes, the
   record head. Tap a splice to select it. Touching a knob shows its name and
-  value there, large, as the Move's screen does.
+  value large in the top bar, so the reel stays in view (0.17). On the FX
+  pages the reel's place shows the effect: the EQ curve with its three bands
+  and the frequencies, the heads on the tape with their echoes fading by the
+  feedback (reversed heads in magenta), the reverb's pre-delay, space and
+  tail.
+* **TRIM** (REEL tab, second page; 0.17): the selected splice with two handles
+  to drag (or knobs IN, OUT and ZOOM). While you trim you hear only what will
+  stay; *Cut* cuts, *Cancel* or leaving the page keeps everything; Undo brings
+  a cut back.
 * **Five tabs** stand for the Track buttons: PLAY (PLAY, MICRO, MICRO 2),
   REEL (REEL, SETUP 1, SETUP 2), REC (REC, LOOP), FX (EQ, HEADS, HEADS 2,
   REVERB, REVERB 2) and MOD (MOD 1, MOD 2). Tap the open tab again for its
@@ -378,12 +392,13 @@ hand, in portrait or landscape:
   join with the next splice) and *Undo* (hold it while changing things: they
   come back when you let go; Shift + Undo keeps TEMP on).
 * **Thirty-two pads**, four rows of eight in the Move's layout and colours,
-  following Pad Mode (the *PADS* button cycles Pitch, Splice and Drone; − and
-  + change the octave). On the REEL page they pick splices and play them while
+  following Pad Mode (the *PADS* button cycles Pitch, Splice, Drone and 4ths;
+  − and + change the octave). Pitch is a piano: white keys light, black keys
+  dark. On the REEL page they pick splices and play them while
   held, as on the Move. Several fingers at once.
 * **The menu** (☰): load a sound (a WAV keeps its cue markers as splices;
   anything else the browser can open — AIFF, MP3, M4A, CAF, FLAC — is decoded;
-  up to 2.9 minutes), the input (microphone or interface: use headphones),
+  up to 2.9 minutes), Normalize splice or reel, the input (microphone or interface: use headphones),
   save the reel (Save to Files on an iPhone, a download on a computer),
   auto-splice, a new empty reel, clear markers, the patches (16 slots and
   Before Init, Save or Load, Init with a second tap, export and import as one
@@ -419,8 +434,10 @@ label changed for the Move changes on the phone too.
 
 ## Beta
 
-Version 0.16.1 gives Heimat in the browser a face made for the phone, the
-player; 0.16.0 added Heimat in the browser (`docs/play`), without a Move; on
+Version 0.17.0 brings the piano on the pads, the input gain without steps up
+to +36 dB, Normalize, and in the player the effects drawn in the reel's
+place, TRIM with handles and the readout above the reel. 0.16.1 gave Heimat
+in the browser a face made for the phone, the player; 0.16.0 added Heimat in the browser (`docs/play`), without a Move; on
 the Move nothing changes but a new `patch_rescan` command. Version 0.15.0
 followed the first beta of 0.14: the pages grouped by Track
 (Track 1 the genes, Track 2 the reel and setup, Track 3 recording, Track 4

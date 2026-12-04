@@ -33,7 +33,7 @@ GROUPS = [
                     'mod_env_attack', 'mod_env_decay', 'mod_env_mode', 'mod_env_trigger', 'mod_restart']),
     ('Play', ['pad_mode', 'play_mode', 'filter', 'release_ms', 'root_note', 'octave_transpose', 'bend_range', 'volume', 'mute']),
     ('Splices and chords', ['splice_source', 'divide', 'splice_base', 'mcr1', 'mcr2', 'mcr3']),
-    ('Recording', ['sos', 'in_gain', 'rec_source', 'rec_sync', 'rec_length', 'rec_after', 'rec_trim', 'in_gate',
+    ('Recording', ['sos', 'in_gain_db', 'in_gain', 'rec_source', 'rec_sync', 'rec_length', 'rec_after', 'rec_trim', 'in_gate',
                    'fx_rec', 'save_48k']),
     ('Clock', ['clock_source', 'clock_div', 'clock_mode', 'bpm']),
 ]

@@ -243,7 +243,7 @@ footer .word { font: 400 30px/1 var(--mark); color: var(--silk); margin-bottom: 
 <div class="wrap">
   <header>
     <div class="mast">
-      <span class="silk">Operation manual for version 0.16.1</span>
+      <span class="silk">Operation manual for version 0.17.0</span>
       <a href="https://github.com/CairnDebil/schwung-heimat">Source on GitHub</a>
     </div>
     <div class="hero">
@@ -512,7 +512,8 @@ footer .word { font: 400 30px/1 var(--mark); color: var(--silk); margin-bottom: 
         <div>
           <h3>The player</h3>
           <p>Tap <b>Start</b>: browsers make sound only after a tap. The <b>reel</b> stays at the top; tap a splice to select it, and touch a knob to see its name and value there, large. Five <b>tabs</b> are the Track buttons: PLAY, REEL, REC, FX and MOD; tap the open tab again for its next page, as on the Move. Eight <b>knobs</b> are the encoders: drag up or down, Shift for fine steps, a double tap puts a control back where it starts.</p>
-          <p>Hold <b>LFO1</b>, <b>LFO2</b> or <b>ENV</b> and turn a knob to route it, with the depth on the reel; tap the knob while holding for both ways or one way, tap Undo to clear its routes. Hold <b>Undo</b> while you change things and they come back when you let go. Thirty-two <b>pads</b> follow Pad Mode, with the octave beside it. It works upright and sideways.</p>
+          <p>Hold <b>LFO1</b>, <b>LFO2</b> or <b>ENV</b> and turn a knob to route it, with the depth on the reel; tap the knob while holding for both ways or one way, tap Undo to clear its routes. Hold <b>Undo</b> while you change things and they come back when you let go. Thirty-two <b>pads</b> follow Pad Mode, with the octave beside it: in Pitch a piano, white keys light and black keys dark. It works upright and sideways.</p>
+          <p>On the <b>FX</b> pages the reel's place shows the effect: the EQ curve with its bands and frequencies, the heads on the tape with their echoes, the reverb's pre-delay, space and tail. On <b>REEL › TRIM</b> drag the two handles to keep only part of the splice, then <b>Cut</b>.</p>
         </div>
         <div>
           <h3>The menu</h3>
@@ -533,7 +534,8 @@ footer .word { font: 400 30px/1 var(--mark); color: var(--silk); margin-bottom: 
             <li><kbd>Record</kbd> records over the current splice. The write point wraps round the splice, so layers pile up.</li>
             <li><kbd>Shift</kbd> + <kbd>Record</kbd> or <kbd>Sample</kbd> records into a new splice at the end of the reel.</li>
           </ul>
-          <p>Sound on Sound sets the balance of input and playback in what you hear and record. Record Source chooses whether that mix or the input alone goes onto the reel. Input Gain has four steps, from −3 to +12 dB.</p>
+          <p>Sound on Sound sets the balance of input and playback in what you hear and record. Record Source chooses whether that mix or the input alone goes onto the reel. Input Gain turns without steps from −12 to +36 dB; a loud input is rounded off gently instead of clipping.</p>
+          <p><b>Normalize splice</b> and <b>Normalize reel</b> (menu) raise the selected splice, or the whole reel, to a peak of −1 dB: the cure for a recording that came out quiet. Undo brings it back.</p>
           <h3>Looper tape</h3>
           <p>The LOOP page (Track 3 twice) turns recording into a looper. Record Length stops a new-splice recording by itself after 1, 2, 4, 8 or 16 bars at Heimat's tempo; Free waits for you. After Recording decides what follows: Play the new splice, or Overdub, which goes straight on recording over the loop just closed until you stop it, whether the loop ended by itself or you closed it.</p>
           <p>The overdub head writes at the speed of time, whatever the playback does. (The Vari-Speed head of 0.10 to 0.14 was removed in 0.15.)</p>
@@ -699,7 +701,7 @@ footer .word { font: 400 30px/1 var(--mark); color: var(--silk); margin-bottom: 
 <tr><td>Envelope Trigger</td><td><code>mod_env_trigger</code></td><td>Pads / Clock / Pads + Clock</td><td>Pads</td></tr>
 <tr><td>Restart Mods On Clock</td><td><code>mod_restart</code></td><td>Off / On</td><td>Off</td></tr>
 <tr class="grp"><th colspan="4" scope="rowgroup">Play</th></tr>
-<tr><td>Pad Mode</td><td><code>pad_mode</code></td><td>Pitch / Splice / Drone</td><td>Pitch</td></tr>
+<tr><td>Pad Mode</td><td><code>pad_mode</code></td><td>Pitch / Splice / Drone / Pitch 4ths</td><td>Pitch</td></tr>
 <tr><td>Play Gate</td><td><code>play_mode</code></td><td>Classic / Momentary / Trigger Loop</td><td>Momentary</td></tr>
 <tr><td>Filter</td><td><code>filter</code></td><td>-1 to 1</td><td>0</td></tr>
 <tr><td>Release (ms)</td><td><code>release_ms</code></td><td>1 to 2000</td><td>15</td></tr>
@@ -717,7 +719,8 @@ footer .word { font: 400 30px/1 var(--mark); color: var(--silk); margin-bottom: 
 <tr><td>Morph Chord 4th</td><td><code>mcr3</code></td><td>-16 to 16</td><td>4</td></tr>
 <tr class="grp"><th colspan="4" scope="rowgroup">Recording</th></tr>
 <tr><td>Sound On Sound</td><td><code>sos</code></td><td>0 to 1</td><td>1</td></tr>
-<tr><td>Input Gain</td><td><code>in_gain</code></td><td>-3 dB / 0 dB / +6 dB / +12 dB</td><td>0 dB</td></tr>
+<tr><td>Input Gain dB</td><td><code>in_gain_db</code></td><td>-12 to 36</td><td>0</td></tr>
+<tr><td>Input Gain (old steps)</td><td><code>in_gain</code></td><td>-3 dB / 0 dB / +6 dB / +12 dB</td><td>0 dB</td></tr>
 <tr><td>Record Source</td><td><code>rec_source</code></td><td>Mix / Input</td><td>Mix</td></tr>
 <tr><td>Record Sync</td><td><code>rec_sync</code></td><td>Off / On</td><td>Off</td></tr>
 <tr><td>Record Length</td><td><code>rec_length</code></td><td>Free / 1 bar / 2 bars / 4 bars / 8 bars / 16 bars</td><td>Free</td></tr>
@@ -744,7 +747,7 @@ footer .word { font: 400 30px/1 var(--mark); color: var(--silk); margin-bottom: 
     <div class="sign" aria-hidden="true"><svg class="reel-sign" viewBox="-108 -108 216 216"></svg></div>
     <div>
       <div class="word">HEIMAT</div>
-      <p>Version 0.16.1. Open source under the MIT licence, and it will stay that way: copy it, change it, pass it on. Built on <a href="https://github.com/charlesvestal/schwung">Schwung</a> by Charles Vestal.</p>
+      <p>Version 0.17.0. Open source under the MIT licence, and it will stay that way: copy it, change it, pass it on. Built on <a href="https://github.com/charlesvestal/schwung">Schwung</a> by Charles Vestal.</p>
       <p>An independent project, not made or endorsed by Ableton.</p>
     </div>
     <div>
@@ -925,7 +928,7 @@ const CONTROLS = [
     ["Track 2", "Track 2: REEL, SETUP 1, SETUP 2", "The reel and the instrument. REEL is marker editing: a cursor moves with the jog wheel; the encoders choose the splice, move its start and end, zoom, set the transient sensitivity and divide the reel. Press again for SETUP 1 and SETUP 2. Held, Track 2 is LFO 2."],
     ["Track 3", "Track 3: REC and CLOCK, LOOP", "Recording. Sound on Sound, input gain, record source and sync, and the clock: source, BPM, division and action. Press again for LOOP: record length, what follows a recording, the key-noise trim, the gate. Shift and Track 3 open the HEADS page. Held, Track 3 is the Envelope."],
     ["Track 4", "Track 4: EQ, HEADS, REVERB", "The effects. Press again to move on: EQ, HEADS, HEADS 2, REVERB, REVERB 2. Shift and Track 4 go straight to REVERB."]] },
-  { g: "Pads", cls: "pads", pads: true, desc: ["Pads", "They follow Pad Mode. Pitch: notes set the speed around the root note and the key is the play gate. Splice: one pad per splice. Drone: it plays by itself and a pad restarts it from Slide. On the REEL page a pad plays its splice while you hold it."] },
+  { g: "Pads", cls: "pads", pads: true, desc: ["Pads", "They follow Pad Mode. Pitch: a piano of two octaves; in each pair of rows the lower row holds the white keys from C to C, lit light, the row above the black keys, lit dark, and the pads between them stay dark and silent. The note sets the speed around the root note and the key is the play gate. Pitch 4ths: the rows a fourth apart, as before 0.17. Splice: one pad per splice. Drone: it plays by itself and a pad restarts it from Slide. On the REEL page a pad plays its splice while you hold it."] },
   { g: "Step buttons", cls: "steps", steps: true, desc: ["Step buttons 1–16", "Select a splice. With more than 16, the banks follow the selection. Their lights show the splices in colour, the selected one white."] },
   { g: "Jog wheel", keys: [["Jog", "Jog wheel", "On the REEL page it moves the cursor (Shift for fine steps) and a click drops a marker there. On the other pages it chooses the splice."]] },
   { g: "Transport", keys: [
@@ -980,7 +983,7 @@ const CONTROLS = [
 const LAB = { gene_size: ["GENE", "Gene-Size"], slide: ["SLDE", "Slide"], morph: ["MRP", "Morph"], vari_speed: ["SPD", "Vari-Speed"],
   organize: ["ORG", "Organize"], sos: ["SOS", "Sound on Sound"], volume: ["VOL", "Volume"], clock_div: ["DIV", "Clock division"],
   "@splice": ["SPLC", "Splice"], "@start": ["STRT", "Splice start"], "@end": ["END", "Splice end"], "@zoom": ["ZOOM", "Zoom"],
-  "@sens": ["SENS", "Detect sensitivity"], "@divide": ["DIV", "Divide equally"], "@trim_in": ["IN", "Trim start"], "@trim_out": ["OUT", "Trim end"], "@trim_zoom": ["ZOOM", "Zoom"], in_gain: ["GAIN", "Input gain"], rec_source: ["SRC", "Record source"],
+  "@sens": ["SENS", "Detect sensitivity"], "@divide": ["DIV", "Divide equally"], "@trim_in": ["IN", "Trim start"], "@trim_out": ["OUT", "Trim end"], "@trim_zoom": ["ZOOM", "Zoom"], in_gain_db: ["GAIN", "Input gain"], rec_source: ["SRC", "Record source"],
   rec_sync: ["SYNC", "Record sync"], clock_source: ["CLK", "Clock source"], bpm: ["BPM", "Internal BPM"], clock_mode: ["ACT", "Clock action"],
   gene_window: ["ENV", "Envelope"], scatter: ["SCAT", "Scatter"], spread: ["SPRD", "Spread"], width: ["WIDE", "Width"], threshold: ["THR", "Threshold"],
   thr_mode: ["SEL", "Selective"], spread_mode: ["INTV", "Spread intervals"], gene_reverse: ["GREV", "Gene reverse"], eq_low: ["LOW", "EQ low"], eq_mid: ["MID", "EQ mid"], eq_freq: ["FREQ", "Mid frequency"], eq_high: ["HIGH", "EQ high"],
@@ -1015,7 +1018,7 @@ const PAGES = [
     text: "How the pads play and how notes map to speed. Release is the fade when the genes are stopped." },
   { name: "SETUP 2", img: "setup_2", how: "Track 2 three times", keys: ["splice_source", "divide", "mcr1", "mcr2", "mcr3", "save_48k", "mute", "volume"],
     text: "Where splices come from, the chord ratios of the fourth Morph stage, the sample rate for saving, Mute and Volume." },
-  { name: "REC", img: "rec_ready", how: "Track 3", keys: ["sos", "in_gain", "rec_source", "rec_sync", "clock_source", "bpm", "clock_div", "clock_mode"],
+  { name: "REC", img: "rec_ready", how: "Track 3", keys: ["sos", "in_gain_db", "rec_source", "rec_sync", "clock_source", "bpm", "clock_div", "clock_mode"],
     text: "Input and output levels, the recording state and the clock. With Record Sync on, a recording waits for the next tick before it starts or stops." },
   { name: "LOOP", img: "loop", how: "Track 3 twice", keys: ["rec_length", "rec_after", "rec_trim", "rec_sync", "sos", "rec_source", "bpm", "in_gate"],
     text: "The looper side of recording: the length chosen, filling bar by bar while you record, then what follows (play or overdub) and how much of the key noise is cut." },

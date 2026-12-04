@@ -9,7 +9,7 @@ body.peditor .pl { display: none; }
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; overflow: hidden; }
 .pl * { box-sizing: border-box; min-width: 0; }
-.pl button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+:where(.pl) button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 .pl-top { display: flex; align-items: center; gap: 10px; height: 36px; flex: none; }
 .pl-mark { font: 400 21px/1 var(--mark); letter-spacing: .04em; }
 .pl-spl { font: 700 13px/1 var(--type); color: var(--acid); white-space: nowrap; }
@@ -20,12 +20,23 @@ body.peditor .pl { display: none; }
 .pl-menu { width: 40px; height: 36px; border: 1px solid rgba(239, 230, 210, .22); border-radius: 8px; background: transparent; display: grid; place-items: center; cursor: pointer; }
 .pl-reel { position: relative; flex: 1 1 64px; min-height: 58px; max-height: 150px; border: 1px solid rgba(239, 230, 210, .16); border-radius: 10px; background: #0b0b0b; overflow: hidden; }
 .pl-reel canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
-.pl-read { position: absolute; inset: 0; background: rgba(6, 6, 6, .93); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; pointer-events: none; }
+/* a touched knob: its name and value take the top bar, so the reel stays in view */
+.pl-top { position: relative; }
+.pl-top.reading .pl-mark, .pl-top.reading .pl-spl, .pl-top.reading .pl-bpm, .pl-top.reading .pl-rec { display: none; }
+.pl-read { flex: 1 1 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; min-width: 0; }
 .pl-read[hidden] { display: none; }
-.pl-read-l { display: flex; flex-direction: column; gap: 6px; }
-.pl-read-l span:first-child { font: 700 13px/1.15 var(--label); color: var(--rc, var(--acid)); }
-.pl-read-l span:last-child { font: 400 12px/1.2 var(--type); color: var(--silk-2); }
-.pl-read-v { font: 700 clamp(24px, 8vw, 36px)/1 var(--type); color: var(--rc, var(--acid)); white-space: nowrap; }
+.pl-read-l { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pl-read-l span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-read-l span:first-child { font: 700 13px/1.1 var(--label); color: var(--rc, var(--acid)); }
+.pl-read-l span:last-child { font: 400 11px/1.1 var(--type); color: var(--silk-2); }
+.pl-read-v { font: 700 clamp(20px, 6.4vw, 28px)/1 var(--type); color: var(--rc, var(--acid)); white-space: nowrap; }
+.pl-reel.trimming canvas { touch-action: none; cursor: ew-resize; }
+.pl-kwrap { position: relative; flex: none; }
+/* TRIM: Cancel and Cut where the empty knobs would be */
+.pl-trimbar { position: absolute; left: 0; right: 0; bottom: 4px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 6px; }
+.pl-trimbar[hidden] { display: none; }
+.pl-tb { height: 44px; border: 1px solid rgba(239, 230, 210, .3); border-radius: 8px; background: #111; font: 700 14px/1 var(--label); cursor: pointer; }
+.pl-cut { background: var(--acid); border-color: var(--acid); color: #060606; }
 .pl-tabs { display: flex; flex: none; border-bottom: 1px solid rgba(239, 230, 210, .12); }
 .pl-tab { flex: 1 1 0; height: 42px; border: 0; border-top: 2px solid transparent; background: transparent; cursor: pointer;
   font: 700 12px/1 var(--label); letter-spacing: .06em; color: rgba(239, 230, 210, .62);
@@ -71,6 +82,11 @@ body.peditor .pl { display: none; }
 .pl-pad { height: auto; min-height: 30px; border: 0; border-radius: 6px; padding: 0; cursor: pointer; touch-action: none;
   background: #141414; box-shadow: inset 0 0 0 2px var(--pc, rgba(239, 230, 210, .14)); }
 .pl-pad.lit { background: var(--pf, #141414); }
+/* the piano: white keys light, black keys dark, the gaps empty */
+.pl-pad.pk-w { background: #d9d0bc; box-shadow: inset 0 0 0 1px #f3ecdc; }
+.pl-pad.pk-b { background: #1b1b1b; box-shadow: inset 0 0 0 1px rgba(239, 230, 210, .28); }
+.pl-pad.pk-gap { background: transparent; box-shadow: none; pointer-events: none; }
+.pl-pad.pk-w.on, .pl-pad.pk-b.on { background: var(--acid); box-shadow: 0 0 14px rgba(212, 255, 58, .5); }
 .pl-pad.on { background: var(--silk); box-shadow: inset 0 0 0 2px var(--silk), 0 0 14px rgba(239, 230, 210, .45); }
 .pl-pad.play { box-shadow: inset 0 0 0 2px var(--pc, rgba(239, 230, 210, .14)), 0 0 0 1px var(--acid); }
 .pl-sheet { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .55); display: flex; align-items: flex-end; justify-content: center; }
@@ -138,7 +154,7 @@ body.standalone .toast { z-index: 65; }
   .pl-tab { height: 32px; gap: 4px; }
   .pl-subs { grid-area: subs; }
   .pl-sub { height: 26px; }
-  .pl-knobs { grid-area: knobs; align-self: start; }
+  .pl-kwrap { grid-area: knobs; align-self: start; }
   .pl-k svg { width: 44px; height: 38px; }
   .pl-padbar { grid-area: padbar; height: 30px; }
   .pl-pill, .pl-oct { height: 30px; }

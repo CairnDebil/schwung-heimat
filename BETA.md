@@ -1,4 +1,4 @@
-# Heimat 0.16.1 — beta test sheet
+# Heimat 0.17.0 — beta test sheet
 
 Thank you for testing. Heimat has passed its offline tests, but it has not
 yet spent hours on real Moves. That is what this sheet is for. Each section
@@ -15,7 +15,7 @@ speakers the microphone hears the speakers.
 - [ ] Install `heimat-solo-module.tar.gz` (Schwung Manager → *Modules* →
       custom module, or `scripts/install.sh`) and restart the Move.
 - [ ] Open Heimat → **Menu** → **About / DSP load**: it reads
-      `HEIMAT 0.16.1 BETA`. Keep this screen in mind: you will use it for the
+      `HEIMAT 0.17.0 BETA`. Keep this screen in mind: you will use it for the
       load figures.
 
 **How to read About / DSP load.** `DSP` is the average share of each audio
@@ -200,7 +200,7 @@ minute of each step. Write down `DSP`, `PEAK` and `OVER`.
 
 ## 6. Updating from Heimat Solo
 
-- [ ] Install 0.16.1 over an installed Heimat Solo: Schwung's module menu now
+- [ ] Install 0.17.0 over an installed Heimat Solo: Schwung's module menu now
       shows **Heimat**, once, and no Heimat Solo.
 - [ ] Open it: the settings and the last reel from before the update are
       there; saved reels are still in `Samples/Heimat`.
@@ -233,7 +233,7 @@ minute of each step. Write down `DSP`, `PEAK` and `OVER`.
   (Heimat's last session). If it is about a sample: the WAV, if you can
   share it.
 
-## 9. Heimat in the browser (0.16, player 0.16.1)
+## 9. Heimat in the browser (0.16, player 0.17.0)
 
 On iPhone with Safari: open `https://cairndebil.github.io/schwung-heimat/play/`.
 Try portrait and landscape.
@@ -265,3 +265,24 @@ Try portrait and landscape.
       patches, then Import in another browser.
 - [ ] Lock and unlock the phone, switch to another app and back: the sound
       comes back (with a tap at most).
+
+## 10. New in 0.17
+
+- [ ] **Piano** (Move and web app, Pad Mode Pitch): the bottom row holds the
+      white keys C to C lit light, the row above the black keys lit dark, the
+      other pads off and silent; the top two rows an octave up. Up/Down (− and
+      + in the web app) change the octave. Pad Mode 4THS: the layout of before.
+- [ ] **Input Gain** (REC, GAIN): turn slowly and fast, no fixed steps, up to
+      +36 dB. Record from the microphone at +12, +18, +24 dB: is the level
+      right? A loud sound at +24 dB must not crackle (it is rounded off).
+- [ ] **Normalize** (Menu → Normalize splice / reel; ☰ in the web app): a
+      quiet recording comes up; Undo brings it back.
+- [ ] **Web app, the waveform stays in view**: touching a knob shows its name
+      and value in the top bar.
+- [ ] **Web app, FX**: on EQ the curve with LOW, MID, HIGH and the
+      frequencies; on HEADS the heads and their echoes; on REVERB pre-delay,
+      space and tail. Turning the knobs changes the drawing.
+- [ ] **Web app, TRIM** (REEL, second page): drag the start and end handles;
+      you hear only what stays; Cut cuts, Cancel does not; Undo.
+- [ ] **Move, TRIM** (Shift + Capture or Menu → Trim splice): there since
+      0.12; write what still does not work well.

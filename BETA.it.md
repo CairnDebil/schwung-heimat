@@ -1,4 +1,4 @@
-# Heimat 0.16.1 — scheda di collaudo della beta
+# Heimat 0.17.0 — scheda di collaudo della beta
 
 Grazie per il collaudo. Heimat ha superato tutti i test offline, ma non ha
 ancora passato ore su una Move vera: questa scheda serve a questo. Ogni sezione
@@ -15,7 +15,7 @@ gli altoparlanti interni il microfono sente gli altoparlanti.
 - [ ] Installa `heimat-solo-module.tar.gz` (Schwung Manager → *Modules* →
       modulo personalizzato, oppure `scripts/install.sh`) e riavvia la Move.
 - [ ] Apri Heimat → **Menu** → **About / DSP load**: deve dire
-      `HEIMAT 0.16.1 BETA`. Tieni a mente questa schermata: serve per le misure
+      `HEIMAT 0.17.0 BETA`. Tieni a mente questa schermata: serve per le misure
       di carico.
 
 **Come leggere About / DSP load.** `DSP` è la parte media di ogni blocco audio
@@ -213,7 +213,7 @@ minuto di ogni passo. Annota `DSP`, `PEAK` e `OVER`.
 
 ## 6. Aggiornare da Heimat Solo
 
-- [ ] Installa la 0.16.1 sopra Heimat Solo: nel menu dei moduli di Schwung ora
+- [ ] Installa la 0.17.0 sopra Heimat Solo: nel menu dei moduli di Schwung ora
       c'è **Heimat**, una volta sola, e Heimat Solo non c'è più.
 - [ ] Aprilo: ritrovi le impostazioni e l'ultima bobina di prima
       dell'aggiornamento; le bobine salvate sono ancora in `Samples/Heimat`.
@@ -246,7 +246,7 @@ minuto di ogni passo. Annota `DSP`, `PEAK` e `OVER`.
   (l'ultima sessione di Heimat). Se riguarda un campione: il WAV, se puoi
   condividerlo.
 
-## 9. Heimat nel browser (0.16, player 0.16.1)
+## 9. Heimat nel browser (0.16, player 0.17.0)
 
 Su iPhone con Safari: apri `https://cairndebil.github.io/schwung-heimat/play/`
 (o il link che ti ho dato). Prova in verticale e in orizzontale.
@@ -279,3 +279,24 @@ Su iPhone con Safari: apri `https://cairndebil.github.io/schwung-heimat/play/`
       poi Import in un altro browser.
 - [ ] Blocca e sblocca il telefono, passa a un'altra app e torna: il suono
       riprende (al massimo con un tocco).
+
+## 10. Novità 0.17
+
+- [ ] **Pianoforte** (Move e webapp, Pad Mode Pitch): nella fila in basso i
+      tasti bianchi Do-Do accesi chiari, sopra i neri accesi scuri, gli altri
+      pad spenti e muti; le due file in alto un'ottava sopra. Su/Giù (− e +
+      nella webapp) cambiano ottava. Pad Mode 4THS: la disposizione di prima.
+- [ ] **Input Gain** (REC, GAIN): gira piano e veloce, nessuno scatto fisso,
+      fino a +36 dB. Registra dal microfono a +12, +18, +24 dB: il livello è
+      giusto? Con un suono forte a +24 dB non deve gracchiare (si arrotonda).
+- [ ] **Normalize** (Menu → Normalize splice / reel; nella webapp ☰): una
+      registrazione bassa sale; Undo la riporta com'era.
+- [ ] **Webapp, la forma d'onda resta visibile**: toccando un knob nome e
+      valore compaiono nella barra in alto.
+- [ ] **Webapp, FX**: su EQ la curva con LOW, MID, HIGH e le frequenze; su
+      HEADS le testine e le eco; su REVERB pre-delay, spazio e coda. Girando
+      i knob il disegno cambia.
+- [ ] **Webapp, TRIM** (REEL, seconda pagina): trascina le maniglie di inizio
+      e fine; senti solo quello che resta; Cut taglia, Cancel no; Undo.
+- [ ] **Move, TRIM** (Shift + Capture o Menu → Trim splice): c'era già dalla
+      0.12; scrivi cosa non va ancora bene.

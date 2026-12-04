@@ -162,7 +162,11 @@
         "what you hear;",
         "Input only the input.",
         "Sync: start and stop",
-        "on the next tick."
+        "on the next tick.",
+        "GAIN (REC): input",
+        "gain, -12 to +36 dB,",
+        "no steps; loud input",
+        "is rounded, not cut."
       ]
     },
     {
@@ -192,6 +196,9 @@
         "Capture: cut. Back:",
         "keep all. Undo: back.",
         "LOOP, KEYS: skip the",
+        "Menu: Normalize",
+        "splice or reel: up",
+        "to -1 dB. Undo: back.",
         "noise of the buttons",
         "at start and end.",
         "GATE (LOOP): quiet",
@@ -221,8 +228,13 @@
       "lines": [
         "Steps 1-16: pick a",
         "splice.",
-        "Pads follow Pad Mode",
-        "(PITCH/SPLICE/DRONE)",
+        "Pads follow Pad Mode.",
+        "PITCH: a piano, two",
+        "octaves: white keys",
+        "light (lower row),",
+        "black keys dark",
+        "(row above). 4THS:",
+        "rows a 4th apart.",
         "On REEL a pad plays",
         "its splice.",
         "Left/Right: splice.",
